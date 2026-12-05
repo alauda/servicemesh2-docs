@@ -239,11 +239,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/installing/ambient-mode/ambient-l7-features.mdx": {
-      "sha256": "9d2834eec98accc4c6bae65e576d530dbb16cdd11db516843a84f6a6a3f8178e",
-      "size": 7406,
+      "sha256": "69b3981defa4963459a5034415a563bb9912553d8eed953c9e5927645c79aa91",
+      "size": 7577,
       "description": "Demonstrates Layer 7 features available in ambient mode via Gateway API `HTTPRoute` and Istio `AuthorizationPolicy` resources. Walks through an 80/20 traffic split between `reviews-v1` and `reviews-v2` using a waypoint proxy, then enforces a waypoint-attached `AuthorizationPolicy` that allows only GET requests from the `curl` service account to `productpage` while denying POSTs (`HTTP 403`) and unauthenticated callers (`RBAC: access denied`), and notes that `ZTunnel` ignores `PeerAuthentication` policies set to `DISABLE` because HBONE always enforces mTLS.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-05-16T09:39:26Z"
+      "updated_at": "2026-12-05T02:16:31Z"
     },
     "docs/en/installing/ambient-mode/deploying-ambient-bookinfo.mdx": {
       "sha256": "aafad5d903737f27e6f0fcebeea7cc1c0f2bf11aa506733bfa944d98460f4eb4",
