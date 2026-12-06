@@ -30,7 +30,7 @@ You can use the following section to understand the update process. You can skip
    metadata:
      name: default
    spec:
-     version: v1.28.6
+     version: v1.30.4
      namespace: istio-cni
      values:
        cni:
@@ -52,7 +52,7 @@ You can use the following section to understand the update process. You can skip
    metadata:
      name: default
    spec:
-     version: v1.28.6
+     version: v1.30.4
      namespace: istio-system
      updateStrategy:
        type: RevisionBased
@@ -76,7 +76,7 @@ You can use the following section to understand the update process. You can skip
 
    ```text {name=update-revisionbased:get-istiorevision-output}
    NAME              NAMESPACE      PROFILE   READY   STATUS    IN USE   VERSION   AGE
-   default-v1-28-6   istio-system             True    Healthy   False    v1.28.6   4m18s
+   default-v1-30-4   istio-system             True    Healthy   False    v1.30.4   4m18s
    ```
 
    The `IstioRevision` name is in the format `<istio_resource_name>-<version>`.
@@ -93,7 +93,7 @@ You can use the following section to understand the update process. You can skip
    b. Apply a label to the `bookinfo` namespace to activate automatic sidecar injection. Use the following command:
 
    ```shell {name=update-revisionbased:label-bookinfo-ns}
-   # <revision_name> example: default-v1-28-6
+   # <revision_name> example: default-v1-30-4
    kubectl label namespace bookinfo istio.io/rev=<revision_name>
    ```
 
@@ -113,7 +113,7 @@ You can use the following section to understand the update process. You can skip
 
    ```text {name=update-revisionbased:get-istio-install-output}
    NAME      NAMESPACE      PROFILE   REVISIONS   READY   IN USE   ACTIVE REVISION   STATUS    VERSION   AGE
-   default   istio-system             1           1       1        default-v1-28-6   Healthy   v1.28.6   12m
+   default   istio-system             1           1       1        default-v1-30-4   Healthy   v1.30.4   12m
    ```
 
    The `IN USE` field shows `1` after you deploy the application.
@@ -121,7 +121,7 @@ You can use the following section to understand the update process. You can skip
 7. Confirm that the proxy version matches the control plane version by running the following command:
 
    ```bash {name=update-revisionbased:verify-proxy-install}
-   # <revision_name> example: default-v1-28-6
+   # <revision_name> example: default-v1-30-4
    istioctl proxy-status --revision <revision_name>
    ```
 
@@ -131,12 +131,12 @@ You can use the following section to understand the update process. You can skip
 
    ```text {name=update-revisionbased:verify-proxy-install-output}
    NAME                                        CLUSTER        CDS                LDS                EDS                RDS                ECDS        ISTIOD                                      VERSION
-   details-v1-5c89dbb599-t2lg5.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   productpage-v1-f8fdd5649-5hrtj.bookinfo     Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   ratings-v1-ccf8bc48c-gzk9k.bookinfo         Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   reviews-v1-85dc746bfc-tbjzc.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   reviews-v2-5bd759b4c5-p68cx.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   reviews-v3-55d5b84fb9-8lwqs.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
+   details-v1-5c89dbb599-t2lg5.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   productpage-v1-f8fdd5649-5hrtj.bookinfo     Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   ratings-v1-ccf8bc48c-gzk9k.bookinfo         Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   reviews-v1-85dc746bfc-tbjzc.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   reviews-v2-5bd759b4c5-p68cx.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   reviews-v3-55d5b84fb9-8lwqs.bookinfo        Kubernetes     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     SYNCED (1m25s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
    ```
 
 ## Updating Istio control plane with RevisionBased strategy
@@ -148,7 +148,7 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 - You are logged in to the Alauda Container Platform web console as **cluster-admin**.
 - You have deployed Istio, and upgraded the Alauda Service Mesh v2 Operator to a version that provides the new target Istio version. For more information, see [Understanding Operator updates and channels](../index.mdx#understanding-operator-updates-and-channels).
 - You have installed the **Alauda Container Platform Multi-Network** (previously **Alauda Container Platform Networking for Multus**) Cluster Plugin, and kube-ovn must be v4.1.5 or later.
-- The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.30 supports Kubernetes 1.32 to 1.36, and Istio 1.28 supports Kubernetes 1.30 to 1.34, so a cluster on Kubernetes 1.30 or 1.31 must be upgraded before you update Istio to 1.30.
+- The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.31 supports Kubernetes 1.32 to 1.37, and Istio 1.30 supports Kubernetes 1.32 to 1.36, so a cluster on a Kubernetes version that Istio 1.30 supports can be updated to Istio 1.31 without a Kubernetes upgrade.
 - You have installed `istioctl` on your local machine.
 - You have configured the Istio control plane to use the `RevisionBased` update strategy. In this example, the `Istio` resource named `default` is deployed in the `istio-system` namespace.
 - You have installed the Istio CNI plugin with the desired version. In this example, the `IstioCNI` resource named `default` is deployed in the `istio-cni` namespace.
@@ -157,10 +157,10 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 
 ### Procedure
 
-1. Change the version in the `Istio` resource. For example, to update to Istio `1.30.4`, set the spec.version field to `v1.30.4` by running the following command:
+1. Change the version in the `Istio` resource. For example, to update to Istio `1.31.5`, set the spec.version field to `v1.31.5` by running the following command:
 
    ```bash {name=update-revisionbased:patch-istio-version}
-   kubectl patch istio default --type='merge' -p '{"spec":{"version":"v1.30.4"}}'
+   kubectl patch istio default --type='merge' -p '{"spec":{"version":"v1.31.5"}}'
    ```
 
    **Version update in Istio CR**
@@ -168,7 +168,7 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
    ```yaml
    kind: Istio
    spec:
-     version: v1.30.4
+     version: v1.31.5
      updateStrategy:
        type: RevisionBased
    ```
@@ -187,7 +187,7 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 
       ```text {name=update-revisionbased:get-istio-update-output}
       NAME      NAMESPACE      PROFILE   REVISIONS   READY   IN USE   ACTIVE REVISION   STATUS    VERSION   AGE
-      default   istio-system             2           2       1        default-v1-30-4   Healthy   v1.30.4   14m
+      default   istio-system             2           2       1        default-v1-31-5   Healthy   v1.31.5   14m
       ```
 
    b. Confirm that `IstioRevision` resource is ready by running the following command:
@@ -200,8 +200,8 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 
       ```text {name=update-revisionbased:get-istiorevision-update-output}
       NAME              NAMESPACE      PROFILE   READY   STATUS    IN USE   VERSION   AGE
-      default-v1-28-6   istio-system             True    Healthy   True     v1.28.6   15m
-      default-v1-30-4   istio-system             True    Healthy   False    v1.30.4   61s
+      default-v1-30-4   istio-system             True    Healthy   True     v1.30.4   15m
+      default-v1-31-5   istio-system             True    Healthy   False    v1.31.5   61s
       ```
 
 3. Confirm that there are two control plane pods running, one for each revision by running the following command:
@@ -214,14 +214,14 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 
    ```text {name=update-revisionbased:get-pods-update-output}
    NAME                                      READY   STATUS    RESTARTS   AGE
-   istiod-default-v1-28-6-79c8fddcf7-4lgqh   1/1     Running   0          16m
-   istiod-default-v1-30-4-79b66bfb5f-fhvk9   1/1     Running   0          81s
+   istiod-default-v1-30-4-79c8fddcf7-4lgqh   1/1     Running   0          16m
+   istiod-default-v1-31-5-79b66bfb5f-fhvk9   1/1     Running   0          81s
    ```
 
 4. Confirm that the workload sidecars are still connected to the previous control plane by running the following command:
 
    ```bash {name=update-revisionbased:verify-proxy-old}
-   # <revision_name> example: default-v1-28-6
+   # <revision_name> example: default-v1-30-4
    istioctl proxy-status --revision <revision_name>
    ```
 
@@ -229,12 +229,12 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 
    ```text {name=update-revisionbased:verify-proxy-old-output}
    NAME                                        CLUSTER        CDS                LDS                EDS                RDS                ECDS        ISTIOD                                      VERSION
-   details-v1-5c89dbb599-t2lg5.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   productpage-v1-f8fdd5649-5hrtj.bookinfo     Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   ratings-v1-ccf8bc48c-gzk9k.bookinfo         Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   reviews-v1-85dc746bfc-tbjzc.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   reviews-v2-5bd759b4c5-p68cx.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
-   reviews-v3-55d5b84fb9-8lwqs.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-28-6-79c8fddcf7-4lgqh     1.28.6-asm-r0
+   details-v1-5c89dbb599-t2lg5.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   productpage-v1-f8fdd5649-5hrtj.bookinfo     Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   ratings-v1-ccf8bc48c-gzk9k.bookinfo         Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   reviews-v1-85dc746bfc-tbjzc.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   reviews-v2-5bd759b4c5-p68cx.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
+   reviews-v3-55d5b84fb9-8lwqs.bookinfo        Kubernetes     SYNCED (3m23s)     SYNCED (3m23s)     SYNCED (3m22s)     SYNCED (3m23s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-4lgqh     1.30.4-asm-r0
    ```
 
    The `VERSION` column should match the old control plane version.
@@ -244,7 +244,7 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 6. Move the workloads to the new control plane by updating the `istio.io/rev` label on the application namespace or pods to the revision name. For example, update the label for the entire namespace by running the following command:
 
    ```bash {name=update-revisionbased:migrate-workloads}
-   # <new_revision_name> example: default-v1-30-4
+   # <new_revision_name> example: default-v1-31-5
    kubectl label namespace bookinfo istio.io/rev=<new_revision_name> --overwrite
    ```
 
@@ -259,7 +259,7 @@ When updating Istio using the `RevisionBased` strategy, you can upgrade by more 
 1. Verify that the new version of the sidecar is running by entering the following command:
 
    ```bash {name=update-revisionbased:verify-proxy-new}
-   # <new_revision_name> example: default-v1-30-4
+   # <new_revision_name> example: default-v1-31-5
    istioctl proxy-status --revision <new_revision_name>
    ```
 
