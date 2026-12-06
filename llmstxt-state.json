@@ -120,11 +120,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/apis/kubernetes_apis/servicemesh-operator.mdx": {
-      "sha256": "5e8144b8c821ecc36d865e226001810b6fceb9663f303764b59d5579c9dff04d",
+      "sha256": "f857111dc85412eb20f8ecc7b889f45d07fd94a9bfd947eb5fc2d5a9e6ecfe70",
       "size": 935,
       "description": "Lists the sail-operator CRDs that make up the Service Mesh Operator API surface: `Istio`, `IstioCNI`, `IstioRevision`, `IstioRevisionTag`, and `ZTunnel`, each linking to the upstream `sailoperator.io/v1` reference in the `alauda-mesh/sail-operator` release-2.1 branch.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-05-16T09:39:26Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/gateways/directing-outbound-traffic/index.mdx": {
       "sha256": "d952a2602d8bce3dedf266c2cd31f891ef3b9556c5167307366d6b104b0cd09b",
@@ -134,18 +134,18 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/gateways/directing-outbound-traffic/routing-egress-traffic-via-istio-apis.mdx": {
-      "sha256": "d5d95010c16e37cd8d4b60dcfcf101a7a3db7a102768db89b456ad5da84313fd",
+      "sha256": "cc8b810eb301edadde218653e0e9189e0efd8e4bb9900cbfd9d689d1b3d26c33",
       "size": 8020,
       "description": "Step-by-step procedure for routing outbound HTTP traffic through an injected egress gateway using Istio APIs, registering an external host (`docs.alauda.io`) via a `MESH_EXTERNAL` `ServiceEntry` and then routing `curl` traffic through an egress `Gateway`, `DestinationRule` subset, and `VirtualService` that binds the `mesh` and gateway selectors. Includes namespace sidecar-injection labeling for both `InPlace` and `RevisionBased` upgrade strategies (using `istio.io/rev` from `istiorevisions.sailoperator.io`) and verification via a `Telemetry` resource enabling Envoy access logs.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/gateways/directing-outbound-traffic/routing-egress-traffic-via-k8s-gateway-api-in-ambient-mode.mdx": {
-      "sha256": "27854b2c5dbd52040395b31768ee1a4305e1446527dff0e6435d82c22ce29f2c",
-      "size": 6360,
+      "sha256": "cc29a6e4255f62d468ce2957fdfbd1af2282fd079cc06f460bdd7a64bc61d90f",
+      "size": 9121,
       "description": "Walks through ambient-mode egress routing by deploying a waypoint proxy with `gatewayClassName: istio-waypoint` and the `istio.io/waypoint-for: service` label on an HBONE listener (port 15008), then tying a `ServiceEntry` for `httpbingo.org` to it via `istio.io/use-waypoint`. Prerequisites include ambient-profile `Istio` and `IstioCNI`, a `Ztunnel` resource, and kernel compatibility; verification uses a `curl` pod plus ztunnel access logs showing HBONE flows through the waypoint, with an `istioctl waypoint apply --enroll-namespace` shortcut.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-05-16T09:39:26Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/gateways/directing-outbound-traffic/routing-egress-traffic-via-k8s-gateway-api.mdx": {
       "sha256": "78bbfae11f1a6a55d20155b8e8ff0e9ac9c10fd46b728d2a0815dc04ba41a7f6",
@@ -162,18 +162,18 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/gateways/directing-traffic-into-the-mesh/exposing-a-service-via-istio-gateway.mdx": {
-      "sha256": "1fcdb71edb054957cdcccf7f655340e1c6bbc6fff1c3792e44eef116dc6c05d9",
+      "sha256": "ace09ba04ef3419da43f4d0985277fcdab37210b9b859905bf8dd51acba08f35",
       "size": 9370,
       "description": "End-to-end task that exposes the `httpbin` sample service via an injected gateway using an Istio `Gateway` (port 80, host `httpbin.example.com`, `selector: istio: <gateway_name>`) and a `VirtualService` with URI prefix matches on `/status` and `/headers`. Verifies success with `curl` returning 200 on matched paths and 404 on `/get`, then patches the gateway `Service` to type `LoadBalancer` and resolves `INGRESS_HOST` from `status.loadBalancer.ingress[].ip` or `.hostname`.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/gateways/directing-traffic-into-the-mesh/exposing-a-service-via-k8s-gateway-api-in-ambient-mode.mdx": {
-      "sha256": "30384a77c946aada9966eb57e55c14e8205a8884472196ee5062b956c7d9c3d7",
-      "size": 12512,
+      "sha256": "3a72b19c84a832da3a7e968cf9e2dfbff074d1ac139599c78a8e0ee7126bee89",
+      "size": 15489,
       "description": "Exposes `httpbin` in ambient mode by combining an ingress `Gateway` (class `istio`) and an `HTTPRoute` with a waypoint proxy (`istio.io/waypoint-for: service`, HBONE listener on 15008) that enforces L7 path-prefix routing. Uses `istio.io/dataplane-mode=ambient`, `istio-discovery=enabled`, `istio.io/ingress-use-waypoint=true` on the service, and `istio.io/use-waypoint=httpbin-waypoint` on the namespace; warns that `VirtualService` should not be mixed with Gateway API in ambient and verifies with `curl` plus `networking.istio.io/service-type` annotation removal to switch to `LoadBalancer`.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-05-16T09:39:26Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/gateways/directing-traffic-into-the-mesh/exposing-a-service-via-k8s-gateway-api.mdx": {
       "sha256": "08d8ddff6346b9dd94137680bb4eafd5b9bb4b88ebfed8655433b9d2009eca76",
@@ -239,18 +239,18 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/installing/ambient-mode/ambient-l7-features.mdx": {
-      "sha256": "69b3981defa4963459a5034415a563bb9912553d8eed953c9e5927645c79aa91",
+      "sha256": "a1e1feb7ee166e8b725939578f058a0fb4123b7c48c4e13872663f10105c6bfd",
       "size": 7577,
       "description": "Demonstrates Layer 7 features available in ambient mode via Gateway API `HTTPRoute` and Istio `AuthorizationPolicy` resources. Walks through an 80/20 traffic split between `reviews-v1` and `reviews-v2` using a waypoint proxy, then enforces a waypoint-attached `AuthorizationPolicy` that allows only GET requests from the `curl` service account to `productpage` while denying POSTs (`HTTP 403`) and unauthenticated callers (`RBAC: access denied`), and notes that `ZTunnel` ignores `PeerAuthentication` policies set to `DISABLE` because HBONE always enforces mTLS.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-05T02:16:31Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/ambient-mode/deploying-ambient-bookinfo.mdx": {
-      "sha256": "aafad5d903737f27e6f0fcebeea7cc1c0f2bf11aa506733bfa944d98460f4eb4",
-      "size": 5533,
+      "sha256": "1320dbdbac216cc2a7f48209bacfb9ba7b1fea903d868d766c84b8b749c28019",
+      "size": 11587,
       "description": "Deploys the Bookinfo sample application in ambient mode without sidecar injection, relying on the `ZTunnel` proxy via the `IstioCNI` and `Istio` resources. Covers creating the `bookinfo` namespace, labeling it with `istio-discovery=enabled` and `istio.io/dataplane-mode=ambient`, deploying the standard and versioned Bookinfo manifests, and verifying enrollment with `istioctl -n ztunnel ztunnel-config workloads` showing the HBONE protocol on each pod.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-05-16T09:39:26Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/ambient-mode/index.mdx": {
       "sha256": "4eb2bd28152b8a54662637750ed66692340f5fd2d5dafe6325bf7eefe50128e4",
@@ -281,11 +281,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/installing/dual-stack/install-mesh-in-dual-stack-mode.mdx": {
-      "sha256": "db1dbb014d64fb4590ca6d80ce814076328926392fc1c5e4cd1d8170757cd78a",
+      "sha256": "09b3c1a445ed6f1c4d0742bed07c09726bc7e428c14947441c274d9b1eaaf896",
       "size": 7328,
       "description": "Installs Istio with dual-stack networking by creating `IstioCNI` and an `Istio` resource that sets `pilot.ipFamilyPolicy: RequireDualStack` and `ISTIO_DUAL_STACK=\"true\"` in both `proxyMetadata` and Pilot env. Verifies the configuration by deploying `tcp-echo` sample apps in `dual-stack`, `ipv4`, and `ipv6` namespaces (each with sidecar injection enabled) plus a `sleep` client, then runs `nc tcp-echo.<ns> 9000` from the sleep pod to confirm connectivity across all three IP-family policies.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/index.mdx": {
       "sha256": "4634171797e3f3c128472f9656a23bf45d3671d55906f50a21847903499b6c68",
@@ -302,11 +302,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/installing/installing-service-mesh/application-deployment/deploying-the-bookinfo-application.mdx": {
-      "sha256": "454c6840831a6e5c33c6c9333d5db0e4139e4ada613177d5572b01f66d9063cc",
+      "sha256": "7df209e94f8b0ff3b5241cef69610ae2882bef6efcedd35f8640927e830c30a8",
       "size": 14227,
       "description": "Deploys the Bookinfo sample (`productpage`, `details`, `ratings`, `reviews-v1/v2/v3`) under sidecar mode by creating the `bookinfo` namespace and enabling injection with either `istio-injection=enabled` (InPlace upgrade) or `istio.io/rev=<revision>` after listing `istiorevisions.sailoperator.io` (RevisionBased upgrade). Then exposes the app via two paths: gateway injection (`istio-ingressgateway` Deployment/Service with optional HorizontalPodAutoscaler and PodDisruptionBudget) and the Kubernetes Gateway API (`Gateway` plus `HTTPRoute`), verified by `curl`ing `/productpage` and observing round-robin reviews.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/installing-service-mesh/application-deployment/index.mdx": {
       "sha256": "ad1f3bc18f8b825896ec1d4ef9c9532ab4754229c6775a5905b64a803990a5be",
@@ -323,11 +323,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/installing/installing-service-mesh/custom-istio-config.mdx": {
-      "sha256": "5c5d10d799371ae282f1636005eb412a084b31db6c39612bfc5ebb4f196632d7",
-      "size": 931,
+      "sha256": "07b161858fac786556263938ad65db209dbfeb010ac939d03dc7f000a040d189",
+      "size": 938,
       "description": "Customizes the deployed Istio control plane by editing the `values` field of the `Istio` custom resource (Helm-style configuration). Navigates via Marketplace > OperatorHub > Alauda Service Mesh v2 > All Instances > the `default` Istio instance, then uses Actions > Update to modify YAML, and points to the sail-operator API reference for the full set of supported `values` fields.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-05-16T09:39:26Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/installing-service-mesh/index.mdx": {
       "sha256": "631760b17bc3079aa7102766db159ed042075f5887edf8060a193a61932d9a10",
@@ -337,11 +337,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/installing/installing-service-mesh/install-mesh.mdx": {
-      "sha256": "508465c8511173d43b19a86d02bfee3f9f3a67851ace04434353ec0fd18bdb1b",
+      "sha256": "59da35f6d4afcda3cf86242e6c827ac8b93c30bb256148221993923d5e389977",
       "size": 17031,
       "description": "Walks through installing the Alauda Service Mesh v2 Operator (web console and CLI flows for the `servicemesh-operator2` Subscription, `stable` channels, and InstallPlan approval), then deploying the Istio data plane by creating the `IstioCNI` and `Istio` custom resources in the `istio-cni` and `istio-system` namespaces. Lists the Sail Operator CRDs (`Istio`, `IstioRevision`, `IstioCNI`, `ZTunnel`) installed under `sailoperator.io`, prerequisites such as the Multus plugin and kube-ovn v4.1.5+, and verification commands like `kubectl wait --for condition=Ready istiocni/default`.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/installing-service-mesh/istio-high-availability/configuring-istio-ha-by-using-autoscaling.mdx": {
       "sha256": "56f370b6797bffcd5d95c6f2a25818396d528debbabc344d61e00fb5737ae1db",
@@ -421,18 +421,18 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/installing/multi-cluster/install-multi-primary-multi-network.mdx": {
-      "sha256": "de6711f39d3b68a357e3a0564653a164a5f86a7c671b8587a4152f5f2f973439",
+      "sha256": "84e6101d157ccfd4b25e9a7f1b0a829333ef1b5fcd612a4173176181cd668d79",
       "size": 17442,
       "description": "Installs Istio in a multi-primary multi-network topology across an East and West cluster, creating `IstioCNI` and `Istio` resources with `global.meshID=mesh1`, distinct `network1`/`network2` and `clusterName` values, plus east-west gateways from the `sail-operator` manifests and `expose-services.yaml`. Uses `istioctl create-remote-secret` to swap API server credentials, then validates by deploying `helloworld` v1/v2 and `sleep` in a `sample` namespace and curling across clusters.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/multi-cluster/install-primary-remote-multi-network.mdx": {
-      "sha256": "3fd9d3ef90d36a5939e8292330063237926531676c0ec18887e7a541a235c2d4",
+      "sha256": "bee4d9c65c9a594e5aeddab41384ffc14e4f1a189bccfc5379921d9a12d499f5",
       "size": 19396,
       "description": "Installs Istio in a primary-remote multi-network topology where the East cluster runs the control plane with `externalIstiod: true` and the West cluster uses `profile: remote` pointing at `global.remotePilotAddress` (the East east-west gateway IP) and `istiodRemote.injectionPath`. Covers exposing istiod via `expose-istiod.yaml`, annotating `istio-system` on the remote with `topology.istio.io/controlPlaneClusters=cluster1`, sharing remote secrets, and verifying load balancing of `helloworld` v1/v2 across both clusters.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/installing/sidecar-injection/identifying-the-revision-name.mdx": {
       "sha256": "daa7a413b4c06bdaf728d0adda83d839708b880c5ed0cd173ea4c16e0c54dd58",
@@ -568,25 +568,25 @@
       "updated_at": "2026-12-06T03:49:15Z"
     },
     "docs/en/updating/update-mesh/revision-based-strategy/update-revisionbased-and-istiorevisiontag.mdx": {
-      "sha256": "972d83bdb12b804aef18c76921ef295af640c5369f19091cefb5bda4a697153c",
+      "sha256": "b6d07bfa09cb97696ba787716ccb82ffe4df564a06baee1c95f983862ec5dcf4",
       "size": 16247,
       "description": "Walks through a full canary upgrade driven by an `IstioRevisionTag` that points at an `Istio` resource using `RevisionBased`: install `IstioCNI`, `Istio`, the tag, and the Bookinfo sample, then patch `spec.version` from `v1.26.3` to `v1.28.6`. Verifies parallel `istiod` revisions with `kubectl get istio/istiorevision/istiorevisiontag`, retargets workloads by rolling deployments without editing namespace labels, and explains how `spec.updateStrategy.inactiveRevisionDeletionGracePeriodSeconds` controls cleanup of the old revision.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/updating/update-mesh/revision-based-strategy/update-revisionbased.mdx": {
-      "sha256": "2bba85c3ecd298d9be412c11efb0d3c321699822c1d1cf39a59303a8d2fe61b8",
+      "sha256": "45ae3f7fdeff5f294d2cdbef03fed4f0837bb9a0298c1b4d3c4f150b62bb80dc",
       "size": 15445,
       "description": "Performs a `RevisionBased` upgrade without `IstioRevisionTag`, relying on the `istio.io/rev=<revision_name>` namespace label to move Bookinfo workloads from `default-v1-26-3` to `default-v1-28-6`. Covers installing `IstioCNI` and the `Istio` resource, patching `spec.version`, confirming two `istiod` pods coexist via `istioctl proxy-status`, relabeling the namespace, rolling deployments, and waiting out `inactiveRevisionDeletionGracePeriodSeconds` before the old `IstioRevision` is reaped.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/updating/update-mesh/update-inplace.mdx": {
-      "sha256": "18856e80fbc25a09fef50fc2c38cebdef3ff83f032f8a06126bba89b623a2124",
+      "sha256": "f2f9fe9706d355f8934b5481488be8817071dc5bbf8e172b1f817879fecb8d61",
       "size": 12565,
       "description": "Covers the `InPlace` update strategy, where a single `istiod` revision is restarted with the new version and existing sidecars automatically reconnect; only one minor version step is supported per upgrade. Provides end-to-end procedures for installing `IstioCNI` and `Istio` with `spec.updateStrategy.type: InPlace`, deploying Bookinfo, patching `spec.version` to `v1.28.6`, restarting workloads to refresh Envoy proxies, verifying via `istioctl proxy-status`, and tearing down the dev environment with `kubectl delete istio/default istiocni/default`.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/updating/upgrade-kiali/index.mdx": {
       "sha256": "980dcb99507b62ce83a376b94df0e7e846c96293da6b88e34160611392d056ad",
