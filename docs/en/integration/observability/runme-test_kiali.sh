@@ -59,10 +59,10 @@ _kiali_configure_tracing() {
         cat /tmp/kiali_cr.yaml
         return 1
     fi
-    # 校验 use_waypoint_name 配置存在（ambient + Istio 1.30+ 必需：
-    # waypoint 将所有 span 上报在自身服务名 waypoint.<ns> 下，Kiali 需按 waypoint 名查询）
-    if ! grep -q "use_waypoint_name: true" /tmp/kiali_cr.yaml; then
-        log_error "use_waypoint_name: true 未包含在 tracing 配置模板中"
+    # 校验 use_waypoint_name: false（Istio 1.31 起 waypoint 按目标服务 FQDN 上报 span，
+    # Kiali 按服务名查询；为 true 时会去查 waypoint.<ns>，ambient 调用链为空）
+    if ! grep -q "use_waypoint_name: false" /tmp/kiali_cr.yaml; then
+        log_error "use_waypoint_name: false 未包含在 tracing 配置模板中"
         cat /tmp/kiali_cr.yaml
         return 1
     fi
