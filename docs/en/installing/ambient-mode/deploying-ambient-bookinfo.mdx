@@ -34,13 +34,13 @@ You can deploy the Bookinfo sample application in ambient mode without sidecar i
 3. Deploy the `Bookinfo` application:
 
     ```bash {name=ambient-bookinfo:deploy-application}
-    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/platform/kube/bookinfo.yaml
+    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/platform/kube/bookinfo.yaml
     ```
 
     Apply the `bookinfo-versions` YAML file to create multiple versions of the `Bookinfo` services:
 
     ```bash {name=ambient-bookinfo:deploy-versions}
-    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/platform/kube/bookinfo-versions.yaml
+    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/platform/kube/bookinfo-versions.yaml
     ```
 
 4. Enroll the Bookinfo application in the ambient mesh by labeling either the entire namespace or individual pods:
@@ -166,7 +166,7 @@ In ambient mode, `VirtualService` resources have limited compatibility and shoul
 2.  Create and configure a gateway with the `Gateway` and `HTTPRoute` resources by executing the command below:
 
     ```bash {name=ambient-bookinfo:gw-api-create-gateway}
-    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/gateway-api/bookinfo-gateway.yaml
+    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/gateway-api/bookinfo-gateway.yaml
     ```
 
     :::note

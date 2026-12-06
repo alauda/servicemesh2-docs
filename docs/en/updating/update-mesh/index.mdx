@@ -27,6 +27,7 @@ The table below contains the complete upgrade path for a mesh in sidecar mode. W
 | 1   | 2.0.z               | 1.26.z |
 | 2   | 2.1.z               | 1.28.z |
 | 3   | 2.2.z               | 1.30.z |
+| 4   | 2.3.z               | 1.31.z |
 
 Each Operator version bundles the Istio version of the previous step as well, so the control plane never has to jump over a step: after you upgrade the Operator, the mesh keeps running the Istio version it was on, and you then update the `Istio` resource to the Istio version of the new step.
 
@@ -64,7 +65,7 @@ The `Istio` resource configuration includes the following fields that are releva
 - `spec.version`
 
   specifies the version of Istio to install. Use the format `vX.Y.Z`, where `X.Y.Z` is the desired Istio release.
-  For example, set the field to `v1.30.4` to install Istio `1.30.4`.
+  For example, set the field to `v1.31.5` to install Istio `1.31.5`.
   Alternatively, set the value to an alias such as `vX.Y-latest` to automatically install the latest supported patch version for the specified minor release.
 
 - `spec.updateStrategy`

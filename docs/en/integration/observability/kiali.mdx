@@ -78,8 +78,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     **Example output**
 
     ```bash {name=install-kiali:check-packagemanifest-versions-output}
-    CHANNEL  NAME                       VERSION
-    stable   kiali-operator.v2.27.1-r0  2.27.1-r0
+    CHANNEL  NAME                         VERSION
+    stable   kiali-operator.v2.33.2-rc.1  2.33.2-rc.1
     ```
 
     **Fields**:
@@ -127,7 +127,7 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
       name: kiali-operator
       source: platform
       sourceNamespace: cpaas-system
-      startingCSV: kiali-operator.v2.27.1-r0
+      startingCSV: kiali-operator.v2.33.2-rc.1
     EOF
     ```
 
@@ -171,8 +171,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     **Example output**
 
     ```bash {name=install-kiali:get-installplan-output}
-    NAME            CSV                         APPROVAL   APPROVED
-    install-ddh84   kiali-operator.v2.27.1-r0   Manual     false
+    NAME            CSV                           APPROVAL   APPROVED
+    install-ddh84   kiali-operator.v2.33.2-rc.1   Manual     false
     ```
 
     **Approve manually**
@@ -201,8 +201,8 @@ kubectl -n kiali-operator get csv
 **Example output**
 
 ```bash {name=install-kiali:check-csv-status-output}
-NAME                        DISPLAY                 VERSION       REPLACES   PHASE
-kiali-operator.v2.27.1-r0   Alauda Service Mesh Console   2.27.1-r0                Succeeded
+NAME                          DISPLAY                       VERSION       REPLACES   PHASE
+kiali-operator.v2.33.2-rc.1   Alauda Service Mesh Console   2.33.2-rc.1              Succeeded
 ```
 
 **Fields**
@@ -447,7 +447,7 @@ This capability supports the analysis of request flow behavior, aiding in root c
          enabled: true  # [!code callout]
          provider: jaeger  # [!code callout]
          use_grpc: true
-         use_waypoint_name: true  # [!code callout]
+         use_waypoint_name: false  # [!code callout]
          internal_url: "http://jaeger-collector.jaeger-system:16685/jaeger"  # [!code callout]
          # When external_url is not defined, disable_version_check should be set to true
          disable_version_check: true
@@ -459,7 +459,7 @@ This capability supports the analysis of request flow behavior, aiding in root c
      1. Required in multi cluster mesh. `<mesh_id>` should be the same as the `.spec.values.global.meshId` in `Istio` resource. See [Installing Kiali in a multi-cluster mesh](../../installing/multi-cluster/install-kiali-multi-cluster/install-kiali-in-multi-cluster-mesh.mdx).
      2. Specifies whether tracing is enabled.
      3. Specifies the tracing provider (`jaeger` or `tempo`).
-     4. Required for ambient mode with Istio 1.30 or later: waypoint proxies report every span under the waypoint's own service name (for example `waypoint.<namespace>`), so Kiali must look up traces by the waypoint name. The setting has no effect on sidecar-mode workloads, so it is safe to keep enabled in either mode.
+     4. Specifies whether Kiali looks up the traces of ambient-mode workloads by the waypoint name. Keep `false` for Istio 1.31 or later, where waypoint proxies report spans under the destination service's fully qualified hostname (for example `productpage.bookinfo.svc.cluster.local`). Set it to `true` only for ambient mode with Istio 1.30, where waypoint proxies report every span under the waypoint's own service name (for example `waypoint.bookinfo`). The setting has no effect on sidecar-mode workloads.
      5. Specifies the internal URL for the Jaeger or Tempo API.
      6. The `external_url` that the Kiali UI uses when displaying Tracing UI links to the user. This URL must be accessible to clients external to the cluster (e.g. a browser) in order to generate valid links.
    </Callouts>

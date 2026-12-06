@@ -34,7 +34,7 @@ This section exists so that you can walk through the update process from a known
     metadata:
       name: default
     spec:
-      version: v1.28.6 # [!code callout]
+      version: v1.30.4 # [!code callout]
       namespace: istio-cni
       profile: ambient
       values:
@@ -65,7 +65,7 @@ This section exists so that you can walk through the update process from a known
     metadata:
       name: default
     spec:
-      version: v1.28.6
+      version: v1.30.4
       namespace: istio-system
       profile: ambient
       updateStrategy:
@@ -99,7 +99,7 @@ This section exists so that you can walk through the update process from a known
     metadata:
       name: default
     spec:
-      version: v1.28.6 # [!code callout]
+      version: v1.30.4 # [!code callout]
       namespace: ztunnel
       values:
         ztunnel:
@@ -136,13 +136,13 @@ This section exists so that you can walk through the update process from a known
     b. Deploy the Bookinfo application:
 
     ```shell {name=update-ambient:deploy-bookinfo}
-    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/platform/kube/bookinfo.yaml
+    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/platform/kube/bookinfo.yaml
     ```
 
     c. Deploy the per-version services of the Bookinfo application:
 
     ```shell {name=update-ambient:deploy-bookinfo-versions}
-    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/platform/kube/bookinfo-versions.yaml
+    kubectl apply -n bookinfo -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/platform/kube/bookinfo-versions.yaml
     ```
 
     d. Enroll all workloads of the namespace in the ambient mesh:
@@ -160,16 +160,16 @@ This section exists so that you can walk through the update process from a known
 - kube-ovn is v4.1.5 or later and uses overlay networking. Ambient mode does not work on a kube-ovn underlay network; see [Ambient mode does not work on a kube-ovn underlay network](../../about/release-notes/alauda-service-mesh-v2.2-known-issues.mdx#ambient-mode-requires-kube-ovn-overlay).
 - You have upgraded the Alauda Service Mesh Operator to version 2.1.2 or later, and the new target version is available in the Operator. For more information, see [Understanding Operator updates and channels](../update-mesh/index.mdx#understanding-operator-updates-and-channels).
 - Istio is deployed in ambient mode. In this example, the `Istio`, `IstioCNI`, and `ZTunnel` resources are all named `default`.
-- The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.30 supports Kubernetes 1.32 to 1.36, and Istio 1.28 supports Kubernetes 1.30 to 1.34, so a cluster on Kubernetes 1.30 or 1.31 must be upgraded before you update Istio to 1.30.
+- The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.31 supports Kubernetes 1.32 to 1.37, and Istio 1.30 supports Kubernetes 1.32 to 1.36, so a cluster on a Kubernetes version that Istio 1.30 supports can be updated to Istio 1.31 without a Kubernetes upgrade.
 - You have installed `istioctl` on your local machine.
 - Application workloads are enrolled in the ambient mesh. In this example, the Bookinfo application runs in the `bookinfo` namespace; see [Deploying the Bookinfo application in ambient mode](../../installing/ambient-mode/deploying-ambient-bookinfo.mdx).
 
 ### Updating the Istio control plane
 
-1. Change the version in the `Istio` resource. For example, to update to Istio `1.30.4`, set the `spec.version` field to `v1.30.4` by running the following command:
+1. Change the version in the `Istio` resource. For example, to update to Istio `1.31.5`, set the `spec.version` field to `v1.31.5` by running the following command:
 
     ```bash {name=update-ambient:patch-istio-version}
-    kubectl patch istio default --type='merge' -p '{"spec":{"version":"v1.30.4"}}'
+    kubectl patch istio default --type='merge' -p '{"spec":{"version":"v1.31.5"}}'
     ```
 
     The Operator replaces the running control plane with the new version. ZTunnel and any waypoint proxies reconnect to the new istiod instance automatically; the application pods keep running and do not need a restart.
@@ -190,7 +190,7 @@ This section exists so that you can walk through the update process from a known
 
     ```text {name=update-ambient:get-istio-update-output}
     NAME      NAMESPACE      PROFILE   REVISIONS   READY   IN USE   ACTIVE REVISION   STATUS    VERSION   AGE
-    default   istio-system   ambient   1           1       0        default           Healthy   v1.30.4   12m
+    default   istio-system   ambient   1           1       0        default           Healthy   v1.31.5   12m
     ```
 
 ### Updating the Istio CNI plugin
@@ -200,7 +200,7 @@ Update the Istio CNI plugin only after the control plane update has completed, b
 1. Set the `spec.version` field of the `IstioCNI` resource to the same version as the control plane:
 
     ```bash {name=update-ambient:patch-istiocni-version}
-    kubectl patch istiocni default --type='merge' -p '{"spec":{"version":"v1.30.4"}}'
+    kubectl patch istiocni default --type='merge' -p '{"spec":{"version":"v1.31.5"}}'
     ```
 
 2. Watch the `istio-cni-node` DaemonSet roll out:
@@ -225,7 +225,7 @@ Update the Istio CNI plugin only after the control plane update has completed, b
 
     ```text {name=update-ambient:get-istiocni-update-output}
     NAME      NAMESPACE   PROFILE   READY   STATUS    VERSION   AGE
-    default   istio-cni   ambient   True    Healthy   v1.30.4   15m
+    default   istio-cni   ambient   True    Healthy   v1.31.5   15m
     ```
 
 :::note
@@ -248,7 +248,7 @@ Replacing a ZTunnel pod can reset long-lived TCP connections on that node. If yo
 1. Set the `spec.version` field of the `ZTunnel` resource to the same version as the control plane:
 
     ```bash {name=update-ambient:patch-ztunnel-version}
-    kubectl patch ztunnel default --type='merge' -p '{"spec":{"version":"v1.30.4"}}'
+    kubectl patch ztunnel default --type='merge' -p '{"spec":{"version":"v1.31.5"}}'
     ```
 
 2. Watch the ZTunnel DaemonSet roll out:
@@ -279,7 +279,7 @@ Replacing a ZTunnel pod can reset long-lived TCP connections on that node. If yo
 
     ```text {name=update-ambient:get-ztunnel-update-output}
     NAME      NAMESPACE   READY   STATUS    VERSION   AGE
-    default   ztunnel     True    Healthy   v1.30.4   18m
+    default   ztunnel     True    Healthy   v1.31.5   18m
     ```
 
 5. Inspect the per-node ZTunnel pods:
@@ -356,25 +356,25 @@ If you deployed waypoint proxies, additionally verify them as described in [Upda
 
 ## Updating the Kiali tracing configuration \{#updating-the-kiali-tracing-configuration}
 
-Starting with Istio 1.30, waypoint proxies report every trace span under the waypoint's own service name (for example `waypoint.bookinfo`) instead of the destination service name that Istio 1.28 used. This is an intentional upstream change that aligns Istio with the OpenTelemetry specification, where `service.name` identifies the producer of the span.
+In Istio 1.30, waypoint proxies report every trace span under the waypoint's own service name (for example `waypoint.bookinfo`). Starting with Istio 1.31, waypoint proxies report spans under the destination service's fully qualified hostname again (for example `productpage.bookinfo.svc.cluster.local`), as Istio 1.28 did.
 
-After updating to Istio 1.30 or later, this change has two consequences for tracing:
+After updating from Istio 1.30 to 1.31 or later, this change has two consequences for tracing:
 
-- **Kiali shows no traces for ambient workloads** unless `external_services.tracing.use_waypoint_name` is set to `true` in the `Kiali` resource. With this setting, Kiali looks up traces by the waypoint name and uses the span tags (such as `istio.destination_canonical_service`) to attribute spans to the correct workloads. The setting has no effect on sidecar-mode workloads.
-- **Traces recorded before the update stay under the old per-service names** (for example `productpage.bookinfo.svc.cluster.local`), while new traces appear under `waypoint.<namespace>`. This discontinuity in trace queries is expected. In the Jaeger UI, select the `waypoint.<namespace>` service and narrow the results with the **Operation** dropdown or a tag filter such as `istio.destination_canonical_service=<service>`.
+- **Kiali shows no traces for ambient workloads** if `external_services.tracing.use_waypoint_name` is `true` in the `Kiali` resource, because Kiali looks up traces under the waypoint name. Set it to `false` so that Kiali looks up traces by the service name. The setting has no effect on sidecar-mode workloads.
+- **Traces recorded before the update stay under `waypoint.<namespace>`**, while new traces appear under the destination service names. This discontinuity in trace queries is expected. To find traces recorded before the update in the Jaeger UI, select the `waypoint.<namespace>` service and narrow the results with the **Operation** dropdown.
 
-If Alauda Service Mesh Console is installed with tracing integration (see [Integrating distributed tracing platform with Alauda Service Mesh Console](../../integration/observability/kiali.mdx#integrating-distributed-tracing-platform-with-alauda-build-of-kiali)), enable the setting:
+If Alauda Service Mesh Console is installed with tracing integration (see [Integrating distributed tracing platform with Alauda Service Mesh Console](../../integration/observability/kiali.mdx#integrating-distributed-tracing-platform-with-alauda-build-of-kiali)), disable the setting:
 
 1. Patch the `Kiali` resource:
 
-    ```bash {name=update-ambient:enable-kiali-waypoint-tracing}
+    ```bash {name=update-ambient:disable-kiali-waypoint-tracing}
     kubectl -n istio-system patch kiali kiali --type=merge \
-      -p '{"spec":{"external_services":{"tracing":{"use_waypoint_name":true}}}}'
+      -p '{"spec":{"external_services":{"tracing":{"use_waypoint_name":false}}}}'
     ```
 
     **Example output**
 
-    ```text {name=update-ambient:enable-kiali-waypoint-tracing-output}
+    ```text {name=update-ambient:disable-kiali-waypoint-tracing-output}
     kiali.kiali.io/kiali patched
     ```
 
