@@ -484,11 +484,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/integration/observability/kiali.mdx": {
-      "sha256": "a44e0b4743ca6d3e586cb8762d74ab6d915736cab86e8f30a0274e2a669d4093",
-      "size": 20718,
+      "sha256": "3e410bd2731580e54893c8f637d4db8daf1f14038f23a242a7911e42fb128ed7",
+      "size": 20908,
       "description": "Installs and configures Alauda Service Mesh Console (Kiali Operator v2.17.1-r1), as the mesh management console, covering OperatorHub and CLI install via Subscription/InstallPlan, then creating a `Kiali` CR with OpenID auth backed by Dex, ingress through the platform's ALB class, and Prometheus/VictoriaMetrics access via the `kiali-monitoring-basic-auth` Secret and optional Thanos proxy. Also shows how to enable distributed tracing in Kiali by setting `external_services.tracing` to a Jaeger or Tempo backend so traces appear under the Workload Traces tab.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-06T03:49:15Z"
+      "updated_at": "2026-12-06T12:29:16Z"
     },
     "docs/en/integration/observability/metrics-and-mesh.mdx": {
       "sha256": "a15cc7182fd32a147f9f21466a02fb0b3995a2a187a0a4f638b7a5ca7afa78c6",
