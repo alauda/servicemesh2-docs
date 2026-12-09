@@ -15,24 +15,21 @@ source "$FRAMEWORK_ROOT/projects/mesh/project.sh"
 # 循环执行 verify-traffic-split 块，累计 v1/v2 命中数，二者都出现即通过
 # 参数: $1 总超时秒数
 _verify_traffic_split() {
-    local timeout=$1 deadline round=0 rc output v1 v2 other
-    local total_v1=0 total_v2=0 total_other=0
+    local timeout=$1 deadline round=0 output v1 v2
+    local total_v1=0 total_v2=0
     deadline=$(( $(date +%s) + timeout ))
 
     while :; do
         round=$((round + 1))
         # 最后一个响应未命中时 grep 返回 1，块整体非 0；不据此判失败，以计数为准
-        rc=0
-        output=$(runme run ambient-l7-features:verify-traffic-split 2>&1) || rc=$?
+        output=$(runme run ambient-l7-features:verify-traffic-split 2>&1) || true
         output=$(__strip_ansi "$output")
 
         v1=$(grep -cx 'reviews-v1' <<<"$output" || true)
         v2=$(grep -cx 'reviews-v2' <<<"$output" || true)
-        other=$(grep -cvx 'reviews-v[12]' <<<"$output" || true)
         total_v1=$((total_v1 + v1))
         total_v2=$((total_v2 + v2))
-        total_other=$((total_other + other))
-        log_info "第 ${round} 轮(rc=${rc}): reviews-v1=${v1} reviews-v2=${v2} 其他=${other}；累计 v1=${total_v1} v2=${total_v2} 其他=${total_other}"
+        log_info "第 ${round} 轮: reviews-v1=${v1} reviews-v2=${v2}；累计 reviews-v1=${total_v1} reviews-v2=${total_v2}"
 
         if (( total_v1 > 0 && total_v2 > 0 )); then
             return 0
@@ -43,25 +40,6 @@ _verify_traffic_split() {
         fi
         sleep 5
     done
-}
-
-# 流量分发失败时的诊断信息，全部容错
-_dump_traffic_split_diagnostics() {
-    log_info "---- 诊断: HTTPRoute reviews status ----"
-    kubectl get httproute reviews -n bookinfo -o jsonpath='{.status}' 2>&1 || true
-    echo
-
-    log_info "---- 诊断: waypoint Deployment / Pod ----"
-    kubectl get deployment,pod -n bookinfo -l gateway.networking.k8s.io/gateway-name=waypoint -o wide 2>&1 || true
-
-    log_info "---- 诊断: reviews Pod ----"
-    kubectl get pod -n bookinfo -l app=reviews -o wide 2>&1 || true
-
-    log_info "---- 诊断: waypoint 路由（istioctl proxy-config routes） ----"
-    istioctl proxy-config routes deploy/waypoint -n bookinfo 2>&1 || true
-    # 只摘 reviews 的加权集群，确认 80/20 是否已下发
-    istioctl proxy-config routes deploy/waypoint -n bookinfo -o json 2>&1 \
-        | grep -E '"name": "outbound\|9080\|\|reviews-v[12]|"weight"' || true
 }
 
 test_ambient_l7_features() {
@@ -101,7 +79,6 @@ test_ambient_l7_features() {
     log_info "步骤 1.3: 验证流量分发"
     if ! _verify_traffic_split 60; then
         log_error "流量分发验证失败：60s 内未同时出现 reviews-v1 和 reviews-v2"
-        _dump_traffic_split_diagnostics
         return 1
     fi
     log_success "流量分发验证通过（reviews-v1 和 reviews-v2 均出现）"
