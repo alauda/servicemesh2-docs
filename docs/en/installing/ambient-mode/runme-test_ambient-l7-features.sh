@@ -12,6 +12,36 @@ source "$FRAMEWORK_ROOT/projects/mesh/project.sh"
 
 # runme 命令可以在项目的任意目录中执行
 
+# 循环执行 verify-traffic-split 块，累计 v1/v2 命中数，二者都出现即通过
+# 参数: $1 总超时秒数
+_verify_traffic_split() {
+    local timeout=$1 deadline round=0 output v1 v2
+    local total_v1=0 total_v2=0
+    deadline=$(( $(date +%s) + timeout ))
+
+    while :; do
+        round=$((round + 1))
+        # 最后一个响应未命中时 grep 返回 1，块整体非 0；不据此判失败，以计数为准
+        output=$(runme run ambient-l7-features:verify-traffic-split 2>&1) || true
+        output=$(__strip_ansi "$output")
+
+        v1=$(grep -cx 'reviews-v1' <<<"$output" || true)
+        v2=$(grep -cx 'reviews-v2' <<<"$output" || true)
+        total_v1=$((total_v1 + v1))
+        total_v2=$((total_v2 + v2))
+        log_info "第 ${round} 轮: reviews-v1=${v1} reviews-v2=${v2}；累计 reviews-v1=${total_v1} reviews-v2=${total_v2}"
+
+        if (( total_v1 > 0 && total_v2 > 0 )); then
+            return 0
+        fi
+        if (( $(date +%s) >= deadline )); then
+            log_error "最后一轮输出: $output"
+            return 1
+        fi
+        sleep 5
+    done
+}
+
 test_ambient_l7_features() {
     log_info "=========================================="
     log_info "开始 Ambient 模式 L7 特性测试"
@@ -42,24 +72,13 @@ test_ambient_l7_features() {
         return 1
     }
     log_success "HTTPRoute 已被接受"
-    sleep 1
 
-    # 步骤 1.3: 验证流量分发（概率性输出，检查 reviews-v1 和 reviews-v2 都出现）
+    # 步骤 1.3: 验证流量分发（80/20 概率性输出，检查 reviews-v1 和 reviews-v2 都出现）
+    # NOTE: Accepted 只代表控制面已接受，waypoint 的路由可能还没下发；且单轮 20 次全中 v1
+    # 的概率约 1%（ACP-59670）。故按轮执行文档块（每轮 50 次）累计计数，限时 60s。
     log_info "步骤 1.3: 验证流量分发"
-    local split_output
-    split_output=$(runme run ambient-l7-features:verify-traffic-split 2>&1) || {
-        log_error "执行流量分发验证失败"
-        log_error "输出: $split_output"
-        return 1
-    }
-
-    if ! __cmp_lines "$split_output" "$(cat <<'EOF'
-+ reviews-v1
-+ reviews-v2
-EOF
-    )"; then
-        log_error "流量分发验证失败：期望同时出现 reviews-v1 和 reviews-v2"
-        log_error "实际输出: $split_output"
+    if ! _verify_traffic_split 60; then
+        log_error "流量分发验证失败：60s 内未同时出现 reviews-v1 和 reviews-v2"
         return 1
     fi
     log_success "流量分发验证通过（reviews-v1 和 reviews-v2 均出现）"
