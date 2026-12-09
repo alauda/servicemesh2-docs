@@ -23,7 +23,8 @@ _verify_traffic_split() {
         round=$((round + 1))
         # 最后一个响应未命中时 grep 返回 1，块整体非 0；不据此判失败，以计数为准
         output=$(runme run ambient-l7-features:verify-traffic-split 2>&1) || true
-        output=$(__strip_ansi "$output")
+        # runme 输出是 CRLF，去掉 \r 再按整行计数（同 verify.sh 的 __cmp_*）
+        output=$(__strip_ansi "${output//$'\r'}")
 
         v1=$(grep -cx 'reviews-v1' <<<"$output" || true)
         v2=$(grep -cx 'reviews-v2' <<<"$output" || true)
