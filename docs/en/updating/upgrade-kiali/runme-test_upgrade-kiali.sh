@@ -35,19 +35,20 @@ test_upgrade_kiali() {
     log_info "开始 Kiali Operator 升级测试"
     log_info "=========================================="
 
-    if ! kubectl get istio default >/dev/null 2>&1; then
-        log_error "未找到 Istio 资源 default，Kiali 升级测试需要先部署网格"
-        return 1
-    fi
-
     local rc=0
     operator_upgrade_resolve "$KIALI_OPERATOR" "${PKG_KIALI_OPERATOR_FROM_URL:-}" \
         "${KIALI_OPERATOR_FROM_VERSION:-v2.27}" "${PKG_KIALI_OPERATOR_URL:-}" || rc=$?
     if [ "$rc" -eq 2 ]; then
-        skip_test_env "目录中没有 $KIALI_OPERATOR 的 ${KIALI_OPERATOR_FROM_VERSION:-v2.27} 版本（旧版未上架）"
+        skip_test_env "目录中没有 $KIALI_OPERATOR 的 ${KIALI_OPERATOR_FROM_VERSION:-v2.27} 旧版和更新的版本，无法测试升级"
         return 0
     fi
     [ "$rc" -eq 0 ] || return 1
+
+    # 前提网格由 update-operator --no-cleanup 提供；它跳过或提前失败时这里没有网格
+    if ! kubectl get istio default >/dev/null 2>&1; then
+        skip_test_env "未找到 Istio 资源 default（前置的 update-operator 未部署网格）"
+        return 0
+    fi
 
     # 1. 准备旧版 Operator（残留的 Kiali 实例由 ensure_operator_uninstalled 拒绝，不静默删除）
     log_info "步骤 1: 安装旧版 $OPUP_FROM_CSV"

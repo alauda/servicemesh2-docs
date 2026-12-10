@@ -29,7 +29,7 @@ test_update_operator_ambient() {
     operator_upgrade_resolve "$MESH_OPERATOR" "${PKG_SERVICEMESH_OPERATOR2_FROM_URL:-}" \
         "${SERVICEMESH_OPERATOR2_FROM_VERSION:-v2.2}" "${PKG_SERVICEMESH_OPERATOR2_URL:-}" || rc=$?
     if [ "$rc" -eq 2 ]; then
-        skip_test_env "目录中没有 $MESH_OPERATOR 的 ${SERVICEMESH_OPERATOR2_FROM_VERSION:-v2.2} 版本（旧版未上架）"
+        skip_test_env "目录中没有 $MESH_OPERATOR 的 ${SERVICEMESH_OPERATOR2_FROM_VERSION:-v2.2} 旧版和更新的版本，无法测试升级"
         return 0
     fi
     [ "$rc" -eq 0 ] || return 1
