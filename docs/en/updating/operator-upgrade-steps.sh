@@ -60,15 +60,14 @@ operator_upgrade_prepare() {
     install_operator_cli "$operator_name" "$namespace" stable Manual "$from_csv" || return 1
 }
 
-# 测试失败后的收尾：Operator 不是新版时卸载干净，让后续 case 的 --force-init 从零装新版
+# 测试失败后的收尾：Operator 不是新版（含订阅卡住未装出 CSV）时卸载干净，
+# 让后续 case 的 --force-init 从零装新版；已卸载时 ensure_operator_uninstalled 自动跳过
 # 用法: operator_upgrade_reset <operator> <ns> <to_csv> <crd_regex> <runme_prefix> <cr_resources>
 operator_upgrade_reset() {
     local installed
     installed=$(operator_installed_csv "$1" "$2")
-    if [ -z "$installed" ] || [ "$installed" = "$3" ]; then
-        return 0
-    fi
-    log_warn "$1 停留在 ${installed}（非新版 ${3}），卸载以免影响后续 case"
+    [ "$installed" = "$3" ] && return 0
+    log_warn "$1 停留在 ${installed:-<未安装>}（非新版 ${3}），卸载以免影响后续 case"
     ensure_operator_uninstalled "$1" "$2" "$4" "$5" "$6"
 }
 
