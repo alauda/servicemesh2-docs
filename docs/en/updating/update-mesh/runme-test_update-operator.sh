@@ -93,7 +93,10 @@ cleanup_update_operator() {
     log_info "=========================================="
 
     local rc=0
-    runme run update-inplace:cleanup || { log_error "清理网格资源失败"; rc=1; }
+    # 测试跳过或中途失败时资源不全，文档块会因 NotFound 失败
+    doc_cleanup_or_fallback update-inplace:cleanup \
+        istio/default istiocni/default ns/bookinfo ns/istio-system ns/istio-cni ||
+        { log_error "清理网格资源失败"; rc=1; }
 
     # Operator 停在旧版（测试中途失败）时卸载干净
     if operator_upgrade_resolve "$MESH_OPERATOR" "${PKG_SERVICEMESH_OPERATOR2_FROM_URL:-}" \

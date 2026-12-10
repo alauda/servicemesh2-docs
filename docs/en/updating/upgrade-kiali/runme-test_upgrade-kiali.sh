@@ -113,7 +113,13 @@ cleanup_upgrade_kiali() {
     if kubectl -n istio-system get kiali kiali >/dev/null 2>&1; then
         cmd=$(runme print uninstall-kiali:delete-kiali | \
             sed -e "s/<name_of_custom_resource>/kiali/g" -e "s/<namespace>/istio-system/g")
-        eval "$cmd" || { log_error "删除 Kiali 实例失败"; rc=1; }
+        # Operator 异常时 finalizer 无人处理，限时等待后去掉 finalizer 再删
+        if ! eval "$cmd --timeout=3m"; then
+            log_error "删除 Kiali 实例超时，移除 finalizer 后重试"
+            rc=1
+            kubectl -n istio-system patch kiali kiali --type=merge -p '{"metadata":{"finalizers":null}}' || true
+            kubectl -n istio-system delete kiali kiali --ignore-not-found --timeout=1m || true
+        fi
     fi
     ensure_operator_uninstalled "$KIALI_OPERATOR" "$KIALI_OPERATOR_NS" \
         "$KIALI_CRD_REGEX" uninstall-kiali "$KIALI_CR_RESOURCES" || rc=1

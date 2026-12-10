@@ -41,9 +41,15 @@ operator_upgrade_resolve() {
 # 用法: operator_upgrade_prepare <operator> <ns> <from_csv> <crd_regex> <runme_prefix> <cr_resources>
 operator_upgrade_prepare() {
     local operator_name="$1" namespace="$2" from_csv="$3"
-    local installed phase
+    local installed phase leftovers
     installed=$(operator_installed_csv "$operator_name" "$namespace")
     if [ "$installed" = "$from_csv" ]; then
+        # 上次失败残留的 CR 会干扰本次部署，与卸载路径一样拒绝
+        if leftovers=$(operator_crs_present "$6"); then
+            log_error "集群中仍有以下资源（上次测试残留？），请先清理:"
+            printf '%s' "$leftovers" >&2
+            return 1
+        fi
         phase=$(kubectl -n "$namespace" get csv "$from_csv" -o jsonpath='{.status.phase}' 2>/dev/null || true)
         if [ "$phase" = "Succeeded" ]; then
             log_info "$operator_name 已是旧版 ${from_csv}，跳过卸载与安装"
@@ -64,6 +70,23 @@ operator_upgrade_reset() {
     fi
     log_warn "$1 停留在 ${installed}（非新版 ${3}），卸载以免影响后续 case"
     ensure_operator_uninstalled "$1" "$2" "$4" "$5" "$6"
+}
+
+# 执行文档清理块；块中资源不全（测试跳过或中途失败）时不执行该块，只删除存在的资源
+# 用法: doc_cleanup_or_fallback <runme_block> <resource>...（按删除顺序，如 istio/default ns/bookinfo）
+doc_cleanup_or_fallback() {
+    local block="$1" r rc=0
+    shift
+    if kubectl get "$@" >/dev/null 2>&1; then
+        runme run "$block"
+        return
+    fi
+    log_info "${block} 涉及的资源不全，改为只删除存在的资源"
+    for r in "$@"; do
+        kubectl get "$r" >/dev/null 2>&1 || continue
+        kubectl delete "$r" || rc=1
+    done
+    return "$rc"
 }
 
 # 输出 Pod 的 "名称 UID" 列表（排序），用于比较升级前后是否被重建
@@ -91,13 +114,15 @@ assert_pods_unchanged() {
 
 # sidecar 模式下从 ratings 访问 productpage，期望 200（重试 10 次）
 bookinfo_productpage_ok() {
-    local pod code i
-    pod=$(kubectl -n bookinfo get pod -l app=ratings -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
-    if [ -z "$pod" ]; then
-        log_error "bookinfo 中未找到 ratings Pod"
-        return 1
-    fi
-    for i in $(seq 1 10); do
+    local pod="" code="" _
+    for _ in $(seq 1 10); do
+        # 每次重新选 Pod：升级后工作负载重启，跳过正在终止的旧 Pod
+        pod=$(kubectl -n bookinfo get pod -l app=ratings -o json 2>/dev/null | jq -r \
+            '[.items[] | select(.metadata.deletionTimestamp == null and .status.phase == "Running")][0].metadata.name // empty')
+        if [ -z "$pod" ]; then
+            sleep 3
+            continue
+        fi
         code=$(kubectl -n bookinfo exec "$pod" -c ratings -- \
             curl -s -o /dev/null -w '%{http_code}' productpage:9080/productpage 2>/dev/null || true)
         if [ "$code" = "200" ]; then
@@ -106,7 +131,7 @@ bookinfo_productpage_ok() {
         fi
         sleep 3
     done
-    log_error "productpage 访问失败 (HTTP ${code:-<none>})"
+    log_error "productpage 访问失败 (Pod ${pod:-<none>}, HTTP ${code:-<none>})"
     return 1
 }
 

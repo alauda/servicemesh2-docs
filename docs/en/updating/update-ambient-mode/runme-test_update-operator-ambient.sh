@@ -94,7 +94,10 @@ cleanup_update_operator_ambient() {
     log_info "=========================================="
 
     local rc=0
-    runme run update-ambient:cleanup || { log_error "清理网格资源失败"; rc=1; }
+    # 测试跳过或中途失败时资源不全，文档块会因 NotFound 失败
+    doc_cleanup_or_fallback update-ambient:cleanup \
+        ns/bookinfo istio/default istiocni/default ztunnel/default ns/istio-system ns/istio-cni ns/ztunnel ||
+        { log_error "清理网格资源失败"; rc=1; }
 
     # Operator 停在旧版（测试中途失败）时卸载干净
     if operator_upgrade_resolve "$MESH_OPERATOR" "${PKG_SERVICEMESH_OPERATOR2_FROM_URL:-}" \
