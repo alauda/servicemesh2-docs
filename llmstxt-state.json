@@ -589,11 +589,11 @@
       "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/updating/upgrade-kiali/index.mdx": {
-      "sha256": "44f2c5b3ef465b19be9a8315df5049c3b665cabc97f4d11e48e80e5f86787078",
-      "size": 5008,
+      "sha256": "a8ff8725a8be5de0e3d3150069a176b0381490d6d9bb723cea126c6e13682bdf",
+      "size": 5172,
       "description": "Documents the sequential Kiali Operator upgrade path from 2.11.z to 2.33.z for Alauda Service Mesh Console, noting that the Operator automatically upgrades the matching Kiali Server. Upgrade notes for v2.33 cover custom health reporting Failure for `failure: 0`, new KIA0601/KIA0602 port validations for ambient services and the `kiali.io/ignore-validations` annotation, honoring `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY`, and the removed tracing Tester. Post-upgrade verification uses `kubectl get pods`, the `Version:` log line, and the Kiali UI About dialog.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-11T13:45:55Z"
+      "updated_at": "2026-12-11T14:14:04Z"
     }
   }
 }
