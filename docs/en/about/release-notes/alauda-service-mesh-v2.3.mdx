@@ -37,7 +37,7 @@ The following Istio 1.31 changes affect existing meshes when you update from Ist
 
 #### Changes that you can revert with the compatibility version
 
-Setting `spec.values.compatibilityVersion` to `1.30` in the `Istio` resource restores the Istio 1.30 behavior of the following three changes. It does not revert any other change in this section.
+Setting `spec.values.compatibilityVersion` to `1.30` in the `Istio` resource restores the Istio 1.30 behavior of the following two changes. It does not revert any other change in this section.
 
 ```yaml
 apiVersion: sailoperator.io/v1
@@ -51,13 +51,13 @@ spec:
 ```
 
 - **Strict gateway merging**: Istio `Gateway` resources from other namespaces are no longer merged into the proxies of a Gateway API `Gateway` that Istio deploys. Gateways that you deploy manually are not affected. To restore the previous behavior for this change only, set `PILOT_ENABLE_STRICT_GATEWAY_MERGING` to `false`.
-- **Unhealthy endpoints**: istiod sends unhealthy endpoints to proxies with their health status, unless a `DestinationRule` sets `outlierDetection.minHealthPercent`. This also covers unready pods selected by a `ServiceEntry` and unhealthy health-checked `WorkloadEntry` resources. To restore the previous behavior for this change only, set `PILOT_AUTO_SEND_UNHEALTHY_ENDPOINTS` to `false`.
-- **Gateway tracing**: Gateways always create a separate upstream span for each request. The `PILOT_SPAWN_UPSTREAM_SPAN_FOR_GATEWAY` environment variable was removed, so only the compatibility version restores the previous behavior.
+- **Unhealthy endpoints**: istiod sends unhealthy endpoints to proxies with their health status, unless the traffic policy that a `DestinationRule` applies to the service, port, or subset sets `outlierDetection.minHealthPercent` to a value greater than `0`. This also covers unready pods selected by a `ServiceEntry` and unhealthy health-checked `WorkloadEntry` resources. To restore the previous behavior for this change only, set `PILOT_AUTO_SEND_UNHEALTHY_ENDPOINTS` to `false`.
 
 #### Changes that you cannot revert
 
 Review the following changes before you update. No compatibility version or option restores the previous behavior.
 
+- **Gateway tracing**: Gateways always create a separate upstream span for each request. Istio 1.31 removed the `PILOT_SPAWN_UPSTREAM_SPAN_FOR_GATEWAY` environment variable, so setting it, or setting the compatibility version to `1.30`, has no effect.
 - **Ambient authorization**: ZTunnel now enforces the `trustDomains` and `notTrustDomains` fields and the `source.trustDomain` condition of an `AuthorizationPolicy`, and expands trust domain aliases in principals. A policy that had no effect on ambient workloads can start to allow or deny traffic. Review the `AuthorizationPolicy` resources that apply to ambient workloads and use these fields.
 - **Internal annotations**: Validation rejects Istio resources that set the `internal.istio.io/gateway-semantics` or `internal.istio.io/service-account-name` annotation, and istiod ignores these annotations on existing resources. Remove them from your resources before you update.
 - **JWKS fetching**: istiod limits JWKS and OpenID discovery responses to 1 MiB (`PILOT_JWKS_RESOLVER_MAX_RESPONSE_BYTES`) and does not fetch a `jwksUri` that resolves to a link-local or cloud metadata address, such as `169.254.169.254`. Check that the `jwksUri` of each `RequestAuthentication` resource meets these limits.

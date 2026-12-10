@@ -34,7 +34,7 @@ Review the following changes before you upgrade from v2.27.z to v2.33.z. None of
 
 ### Custom health reports Failure for a failure threshold of 0
 
-Kiali v2.27 treated `failure: 0` in a custom health tolerance as unset, so a matching error rate could at most make a workload `Degraded`. Kiali v2.33 applies the threshold as written: with `failure: 0`, any matching error rate makes the workload `Failure`, in the health indicators and on the graph edges. If you set `failure: 0` in `spec.health_config.rate[].tolerance[]` and want the previous result, raise the threshold or remove the `failure` field:
+Kiali v2.27 treated a `failure` threshold of `0` in a custom health tolerance as unset, so a matching error rate could at most make a workload `Degraded`. Kiali v2.33 applies the threshold as written: with a threshold of `0`, any matching error rate makes the workload `Failure`, in the health indicators and on the graph edges. A tolerance without the `failure` field has a threshold of `0` as well, so this change affects every tolerance in `spec.health_config.rate[].tolerance[]` that sets `failure: 0` or omits `failure`. The default tolerances are not affected. To keep the previous result, set an explicit `failure` threshold greater than `0` in each of these tolerances:
 
 ```yaml
 spec:

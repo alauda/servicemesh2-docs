@@ -85,11 +85,11 @@
       "updated_at": "2026-12-10T07:44:53Z"
     },
     "docs/en/about/release-notes/alauda-service-mesh-v2.3.mdx": {
-      "sha256": "b05ffe4e2023d60e210e087de8558a9700d0fca554007a93ae0f16963c9a3d11",
-      "size": 10682,
-      "description": "Release notes for Alauda Service Mesh v2.3.0: supported versions (Istio v1.31.5, with v1.30.4 bundled for updates from v2.2; Kiali operator v2.33.2), Istio 1.31 features (weighted waypoint canaries, `meshConfig.defaultTrafficPolicy`, zone-aware load balancing, `ProxyConfig.connectionSettings` with the `EDGE` profile, `serviceEntryVisibility`, Gateway API v1.6) and the ISTIO-SECURITY-2026-007 to 010 fixes. Upgrade considerations separate the changes that `spec.values.compatibilityVersion: \"1.30\"` reverts (strict gateway merging, unhealthy endpoints, gateway upstream spans) from those that cannot be reverted (ambient trust domain enforcement, internal annotations, JWKS limits, empty ServiceEntry workload selectors, HTTP 500 for routes without backends, `source_app` labels, istioctl certificate verification, exact debug `proxyID`, Kubernetes API timeouts), plus `TCPRoute`, Kiali `use_waypoint_name`, and default ZTunnel resource limits. Also summarizes Kiali 2.28 to 2.33 features.",
+      "sha256": "f23e26c09d053b0e2e6bfa5bf49dfa885d3d42120f6a70e4155bd713c42e4811",
+      "size": 10791,
+      "description": "Release notes for Alauda Service Mesh v2.3.0: supported versions (Istio v1.31.5, with v1.30.4 bundled for updates from v2.2; Kiali operator v2.33.2), Istio 1.31 features (weighted waypoint canaries, `meshConfig.defaultTrafficPolicy`, zone-aware load balancing, `ProxyConfig.connectionSettings` with the `EDGE` profile, `serviceEntryVisibility`, Gateway API v1.6) and the ISTIO-SECURITY-2026-007 to 010 fixes. Upgrade considerations separate the changes that `spec.values.compatibilityVersion: \"1.30\"` reverts (strict gateway merging, unhealthy endpoints) from those that cannot be reverted (gateway upstream spans, ambient trust domain enforcement, internal annotations, JWKS limits, empty ServiceEntry workload selectors, HTTP 500 for routes without backends, `source_app` labels, istioctl certificate verification, exact debug `proxyID`, Kubernetes API timeouts), plus `TCPRoute`, Kiali `use_waypoint_name`, and default ZTunnel resource limits. Also summarizes Kiali 2.28 to 2.33 features.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-10T07:44:53Z"
+      "updated_at": "2026-12-10T08:24:03Z"
     },
     "docs/en/about/release-notes/index.mdx": {
       "sha256": "40a11d6f22c712bd6a3f3fa65e70ef8d665eb481fac6b1240a4210bed61c434b",
@@ -589,11 +589,11 @@
       "updated_at": "2026-12-06T07:09:42Z"
     },
     "docs/en/updating/upgrade-kiali/index.mdx": {
-      "sha256": "c737f7934130076e7b37bc8d4d6b6be2006a97f97b283d4732bc74951ff0e940",
-      "size": 5878,
+      "sha256": "1adcfc836075962661fb6fc41efaca61404e699a5fd27a4170385bcac9fb1f47",
+      "size": 6101,
       "description": "Documents the sequential Kiali Operator upgrade path from 2.11.z to 2.33.z for Alauda Service Mesh Console, noting that the Operator automatically upgrades the matching Kiali Server. Upgrade notes for v2.33 cover custom health reporting Failure for `failure: 0`, new KIA0601/KIA0602 port validations for ambient services and the `kiali.io/ignore-validations` annotation, honoring `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY`, and the removed tracing Tester; notes for v2.27 cover the opt-in `kiali_health_status` metric and deprecated `spec.istio_labels` fields. Post-upgrade verification uses `kubectl get pods`, the `Version:` log line, and the Kiali UI About dialog.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-10T07:44:53Z"
+      "updated_at": "2026-12-10T08:24:03Z"
     }
   }
 }
