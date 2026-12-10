@@ -134,17 +134,15 @@ EOF
     # ==========================================
 
     # 步骤 12: 重发请求，经 egress 网关访问外部主机（期望 302→200；外部网络，重试）
-    # 输出含动态值（location 等），使用 __cmp_lines 校验关键稳定行。
-    # 内网模拟时模拟服务直接回 200，没有跳转到 HTTPS 那一跳，状态行是 HTTP/1.1
+    # 输出含动态值（location 等），只校验关键稳定行：
+    #   - 跟随跳转后的最后一个状态行为 200。HTTP 版本由外部站点决定（曾为 HTTP/2，
+    #     现跳到 cloud.alauda.io 后为 HTTP/1.1；内网模拟直接回 HTTP/1.1 200），不做限定
+    #   - server: envoy（302 那一跳经 egress 网关返回）
     log_info "步骤 12: 经 egress 网关访问外部主机"
-    local egress_output expect_status="+ HTTP/2 200"
-    egress_mock_enabled && expect_status="+ HTTP/1.1 200"
+    local egress_output final_status
     egress_output=$(retry_command "runme run istio-egress:verify-egress 2>&1" 10 5)
-    if ! __cmp_lines "$egress_output" "$(cat <<EOF
-${expect_status}
-+ server: envoy
-EOF
-    )"; then
+    final_status=$(printf '%s\n' "${egress_output//$'\r'}" | grep -E '^HTTP/[0-9.]+ [0-9]{3}' | tail -n 1)
+    if [[ ! "$final_status" =~ ^HTTP/[0-9.]+\ 200 ]] || ! __cmp_lines "$egress_output" "+ server: envoy"; then
         log_error "egress 访问验证失败"
         log_error "实际输出: $egress_output"
         return 1
