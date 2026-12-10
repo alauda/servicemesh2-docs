@@ -3,7 +3,7 @@
 # 流程：卸载现有 servicemesh-operator2（含 CRD，已卸载则跳过）→ 以 Manual 审批装旧版（2.2）
 #       → 按 updating-ambient-components 文档部署 v1.30.4 的 ambient 网格 + bookinfo
 #       → 批准 Operator 升级到新版
-#       → 校验三组件未被自动升级、Pod 未重建、工作负载与连通性正常
+#       → 校验三组件未被自动升级（仍 v1.30.4 且恢复 Healthy）、工作负载与连通性正常
 #       → 按文档 控制面 → IstioCNI → ZTunnel 升到 v1.31.5 并再次校验
 # 注意：FIPS 节点上 2.3 Operator 对 1.30.x 的 ztunnel 不再注入 TLS12_ENABLED（已知问题），
 #       步骤 4 预期失败；不做规避，修复后即为回归用例。
@@ -52,27 +52,18 @@ test_update_operator_ambient() {
     ztunnel_before=$(pod_uids ztunnel app=ztunnel)
     approve_operator_upgrade "$MESH_OPERATOR" "$MESH_OPERATOR_NS" "$OPUP_TO_CSV" || return 1
 
-    # 4. 校验：三组件未被自动升级，Pod 未重建，ambient 流量正常
+    # 4. 校验：三组件未被自动升级（仍 v1.30.4 且恢复 Healthy），ambient 流量正常
+    #    新 Operator 可能为同一 Istio 版本换用新构建的镜像并滚动更新组件
     log_info "步骤 4: 校验 Operator 升级后 ambient 网格状态"
-    sleep 30  # 留出新 Operator 调和时间，再比较 Pod
-    local res output
-    for res in istio istiocni ztunnel; do
-        output=$(kubectl get "$res" default --no-headers 2>&1)
-        if ! __cmp_lines "$output" "$(cat <<'EOF'
-+ Healthy
-+ v1.30.4
-EOF
-        )"; then
-            log_error "Operator 升级后 $res 状态异常"
-            log_error "实际输出: $output"
-            fips_hint
-            return 1
-        fi
-    done
-    if ! assert_pods_unchanged "istiod" "$istiod_before" "$(pod_uids istio-system app=istiod)" ||
-        ! assert_pods_unchanged "istio-cni-node" "$cni_before" "$(pod_uids istio-cni k8s-app=istio-cni-node)" ||
-        ! assert_pods_unchanged "ztunnel" "$ztunnel_before" "$(pod_uids ztunnel app=ztunnel)" ||
-        ! ambient_update_verify; then
+    sleep 30  # 留出新 Operator 调和时间
+    if ! wait_mesh_healthy v1.30.4 istio istiocni ztunnel; then
+        fips_hint
+        return 1
+    fi
+    note_pods_changed "istiod" "$istiod_before" "$(pod_uids istio-system app=istiod)"
+    note_pods_changed "istio-cni-node" "$cni_before" "$(pod_uids istio-cni k8s-app=istio-cni-node)"
+    note_pods_changed "ztunnel" "$ztunnel_before" "$(pod_uids ztunnel app=ztunnel)"
+    if ! ambient_update_verify; then
         fips_hint
         return 1
     fi

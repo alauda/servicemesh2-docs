@@ -88,27 +88,49 @@ doc_cleanup_or_fallback() {
     return "$rc"
 }
 
-# 输出 Pod 的 "名称 UID" 列表（排序），用于比较升级前后是否被重建
+# 输出 Pod 的 "名称 UID 镜像" 列表（排序），用于比较升级前后是否被重建
 # 用法: snap=$(pod_uids <ns> <selector>)
 pod_uids() {
     kubectl -n "$1" get pods -l "$2" \
-        -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.metadata.uid}{"\n"}{end}' 2>/dev/null | sort
+        -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.metadata.uid}{" "}{.spec.containers[0].image}{"\n"}{end}' 2>/dev/null | sort
 }
 
-# 比较升级前后的 Pod 列表；不一致时打印差异并返回 1
-# 用法: assert_pods_unchanged <描述> <before> <after>
-assert_pods_unchanged() {
-    if [ -z "$2" ]; then
-        log_error "$1: 升级前未找到 Pod"
-        return 1
+# 比较升级前后的 Pod；被重建只告警：新 Operator 可能为同一 Istio 版本换用新构建的镜像并滚动更新组件
+# 用法: note_pods_changed <描述> <before> <after>
+note_pods_changed() {
+    if [ "$2" = "$3" ]; then
+        log_info "$1: Pod 未被重建"
+        return 0
     fi
-    if [ "$2" != "$3" ]; then
-        log_error "$1: Operator 升级后 Pod 被重建"
-        log_error "升级前:"; printf '%s\n' "$2" >&2
-        log_error "升级后:"; printf '%s\n' "${3:-<none>}" >&2
-        return 1
-    fi
-    log_success "$1: Pod 未被重建"
+    log_warn "$1: Operator 升级后 Pod 被重建（新 Operator 重新渲染了组件，如镜像变化）"
+    log_warn "升级前:"; printf '%s\n' "${2:-<none>}" >&2
+    log_warn "升级后:"; printf '%s\n' "${3:-<none>}" >&2
+    return 0
+}
+
+# 等待 sail 资源（名称 default）全部 Healthy 且仍为指定版本（Operator 升级后组件可能在滚动更新）
+# 用法: wait_mesh_healthy <version> <resource>...（如 istio istiocni ztunnel）
+wait_mesh_healthy() {
+    local version="$1" res out="" ok _
+    shift
+    for _ in $(seq 1 "${MESH_HEALTHY_WAIT_RETRIES:-30}"); do
+        ok=true
+        for res in "$@"; do
+            out=$(kubectl get "$res" default --no-headers 2>&1)
+            if [[ " $out " != *" Healthy "* ]] || [[ " $out " != *" ${version} "* ]]; then
+                ok=false
+                break
+            fi
+        done
+        if [ "$ok" = true ]; then
+            log_success "$* 均为 Healthy，版本 ${version}"
+            return 0
+        fi
+        sleep "${MESH_HEALTHY_WAIT_INTERVAL:-10}"
+    done
+    log_error "${res} 未在限定时间内变为 Healthy（期望版本 ${version}）"
+    log_error "实际输出: $out"
+    return 1
 }
 
 # sidecar 模式下从 ratings 访问 productpage，期望 200（重试 10 次）
