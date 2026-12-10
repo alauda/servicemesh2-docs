@@ -28,6 +28,41 @@ The latest patch versions for each release can be found in the [Release Notes](.
 
 When upgrading, you need to upgrade the Operator version in sequence according to the upgrade path. Upgrading the Operator will automatically upgrade the `Kiali` instance (Kiali Server) version.
 
+## Upgrade Notes for Kiali v2.33
+
+Review the following changes before you upgrade from v2.27.z to v2.33.z. None of them blocks the upgrade.
+
+### Custom health reports Failure for a failure threshold of 0
+
+Kiali v2.27 treated `failure: 0` in a custom health tolerance as unset, so a matching error rate could at most make a workload `Degraded`. Kiali v2.33 applies the threshold as written: with `failure: 0`, any matching error rate makes the workload `Failure`, in the health indicators and on the graph edges. If you set `failure: 0` in `spec.health_config.rate[].tolerance[]` and want the previous result, raise the threshold or remove the `failure` field:
+
+```yaml
+spec:
+  health_config:
+    rate:
+      - namespace: ".*"
+        tolerance:
+          - code: "5\\d\\d"
+            degraded: 0
+            failure: 10
+```
+
+### Port naming validations for ambient workloads
+
+Kiali v2.33 also checks the ports of services whose workloads are in ambient mode, and reports `KIA0601` (port name) and `KIA0602` (`appProtocol`) for them. Kiali v2.27 checked only services with sidecar workloads, so these validations can appear after the upgrade. Name the ports in the `<protocol>[-<suffix>]` form, or set an `appProtocol` that names a supported protocol. To ignore the validations of a service, annotate it with `kiali.io/ignore-validations`, which takes a comma-separated list of validation codes, or an empty value to ignore all validations:
+
+```shell
+kubectl annotate service <service-name> -n <namespace> kiali.io/ignore-validations=KIA0601,KIA0602
+```
+
+### Kiali honors the proxy environment variables
+
+Kiali now sends its requests to Prometheus, the tracing backend, Grafana, and istiod through the proxy defined by the `HTTP_PROXY` and `HTTPS_PROXY` environment variables of the Kiali container. If you set these variables, for example in `spec.deployment.custom_envs`, also set `NO_PROXY` to the cluster-internal addresses, such as `.svc`, `.cluster.local`, and the cluster IP range, otherwise these requests go to the proxy and fail.
+
+### The tracing configuration Tester is removed
+
+When you select the tracing node on the **Mesh** page, the tracing diagnosis no longer provides the Tester, which ran a test query with an edited configuration. Configuration Discovery is still available. To change the tracing configuration, edit `spec.external_services.tracing` in the `Kiali` resource.
+
 ## Upgrade Notes for Kiali v2.27
 
 Review the following changes before you upgrade from v2.22.z to v2.27.z. Neither change blocks the upgrade.

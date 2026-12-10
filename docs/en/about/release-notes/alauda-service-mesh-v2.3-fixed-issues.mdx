@@ -2,9 +2,17 @@
 weight: 11000
 ---
 
-# Alauda Service Mesh v2.2 fixed issues
+# Alauda Service Mesh v2.3 fixed issues
 
 This section documents issues that are fixed in Alauda Service Mesh.
+
+## Kiali reports a stale KIA1313 validation for waypoint-enabled workloads
+
+In ambient mode, the workload detail page could keep reporting the validation `KIA1313 - This workload has annotated waypoint but it does not exist or is misconfigured` after the waypoint was deployed and running, while the workload list page did not report it for the same workload.
+
+This occurred when the Kiali server started before the waypoint existed, for example when you installed Kiali, deployed an application, and then enrolled it in ambient mode. Kiali cached the empty result of the waypoint lookup for four minutes and computed the validation from it. Its change detection did not track the result of the waypoint lookup, so the stored validation was never recomputed until the Kiali server restarted.
+
+**Fixed in:** Alauda Service Mesh Console v2.33. Kiali refreshes the waypoints before it validates workloads, and recomputes the validations when the set of waypoints changes.
 
 ## Ambient health check rules are not repaired after an external firewall reload
 
@@ -25,7 +33,7 @@ connection closed due to policy rejection: explicitly denied by: istio-system/is
 
 The probe received a TCP reset, so the workload became `NotReady` and was removed from the endpoints of its service. The node did not recover on its own: the rules returned only after a restart of the `istio-cni-node` DaemonSet. The `cni.ambient.reconcileIptablesOnStartup` option did not help, because it runs only at startup and covers only the rules inside the pod.
 
-**Fixed in:** Istio v1.30.4. The agent now verifies the host rules periodically and reinstalls them when they no longer match. Set the interval in the `IstioCNI` resource, where `"0"` disables the check:
+**Fixed in:** Istio v1.30.4, and included in Istio v1.31.5. The agent now verifies the host rules periodically and reinstalls them when they no longer match. Set the interval in the `IstioCNI` resource, where `"0"` disables the check:
 
 ```yaml
 kind: IstioCNI
