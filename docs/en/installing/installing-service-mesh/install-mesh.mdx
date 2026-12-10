@@ -17,7 +17,7 @@ The two generations run side by side only while a mesh is being migrated from Al
 :::
 
 :::note
-Confirm that the cluster version matches the Istio version you plan to deploy: Istio 1.30 supports Kubernetes 1.32 to 1.36, and Istio 1.28 supports Kubernetes 1.30 to 1.34.
+Confirm that the cluster version matches the Istio version you plan to deploy: Istio 1.31 supports Kubernetes 1.32 to 1.37, and Istio 1.30 supports Kubernetes 1.32 to 1.36.
 :::
 
 ## Deploying Istio with the Alauda Service Mesh v2 Operator
@@ -90,9 +90,9 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     **Example output**
     
     ```bash {name=install-mesh:check-packagemanifest-versions-output}
-    CHANNEL     NAME                             VERSION
-    stable      servicemesh-operator2.v2.2.0-r1  2.2.0-r1
-    stable-2.2  servicemesh-operator2.v2.2.0-r1  2.2.0-r1
+    CHANNEL     NAME                               VERSION
+    stable      servicemesh-operator2.v2.3.0-rc.1  2.3.0-rc.1
+    stable-2.3  servicemesh-operator2.v2.3.0-rc.1  2.3.0-rc.1
     ```
 
     **Fields**:
@@ -140,7 +140,7 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
       name: servicemesh-operator2
       source: platform
       sourceNamespace: cpaas-system
-      startingCSV: servicemesh-operator2.v2.2.0-r1
+      startingCSV: servicemesh-operator2.v2.3.0-rc.1
     EOF
     ```
     
@@ -184,8 +184,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     **Example output**
     
     ```bash {name=install-mesh:get-installplan-output}
-    NAME            CSV                               APPROVAL   APPROVED
-    install-rlgnp   servicemesh-operator2.v2.2.0-r1   Manual     false
+    NAME            CSV                                 APPROVAL   APPROVED
+    install-rlgnp   servicemesh-operator2.v2.3.0-rc.1   Manual     false
     ```
     
     **Approve manually**
@@ -214,8 +214,8 @@ kubectl -n sail-operator get csv
 **Example output**
 
 ```bash {name=install-mesh:check-csv-status-output}
-NAME                              DISPLAY                  VERSION    REPLACES   PHASE
-servicemesh-operator2.v2.2.0-r1   Alauda Service Mesh v2   2.2.0-r1              Succeeded
+NAME                                DISPLAY                  VERSION      REPLACES   PHASE
+servicemesh-operator2.v2.3.0-rc.1   Alauda Service Mesh v2   2.3.0-rc.1              Succeeded
 ```
 
 **Fields**
@@ -232,7 +232,7 @@ The Operator installs the following categories of Custom Resource Definitions (C
 
 - **Sail Operator CRDs**:
   These CRDs belong to the `sailoperator.io` API group and define custom resources for managing Istio components, including `Istio`, `IstioRevision`, `IstioCNI`, and `ZTunnel`.
-  Refer to the [Sail Operator API reference](https://github.com/alauda-mesh/sail-operator/blob/release-2.2/docs/api-reference/sailoperator.io.md) for details.
+  Refer to the [Sail Operator API reference](https://github.com/alauda-mesh/sail-operator/blob/release-2.3/docs/api-reference/sailoperator.io.md) for details.
 
 - **Istio CRDs**:
   These CRDs manage mesh configuration, service discovery, traffic routing, and observability. They belong to the `istio.io` API groups such as `networking.istio.io`, `security.istio.io`, and `telemetry.istio.io`.
@@ -312,7 +312,7 @@ Wait until the `.status.state` field of the `IstioCNI` resource to be `Healthy`.
     metadata:
       name: default
     spec:
-      version: v1.30.4
+      version: v1.31.5
       namespace: istio-cni
       values:
         cni:
@@ -400,7 +400,7 @@ Wait until the `.status.state` field of the `Istio` resource to be `Healthy`.
     metadata:
       name: default
     spec:
-      version: v1.30.4
+      version: v1.31.5
       namespace: istio-system
       values:
         global:

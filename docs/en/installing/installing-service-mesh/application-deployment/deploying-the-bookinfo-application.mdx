@@ -56,7 +56,7 @@ Additional details can be found in the upstream Istio documentation for the [Boo
 
         ```shell {name=bookinfo:get-istio-revisions-output}
         NAME      NAMESPACE      PROFILE   READY   STATUS    IN USE   VERSION   AGE
-        default   istio-system             True    Healthy   True     v1.30.4   47h
+        default   istio-system             True    Healthy   True     v1.31.5   47h
         ```
 
     2.  Label the namespace using the revision name to enable sidecar injection:
@@ -79,7 +79,7 @@ Additional details can be found in the upstream Istio documentation for the [Boo
 4.  Deploy the `bookinfo` application by applying its YAML file with the following command:
 
     ```shell {name=bookinfo:deploy-application}
-    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/platform/kube/bookinfo.yaml
+    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/platform/kube/bookinfo.yaml
     ```
 
 ### Verification
@@ -152,13 +152,13 @@ The gateway injection technique leverages the same mechanism as Istio sidecar in
 1.  Execute the following command to create the `istio-ingressgateway` deployment and service:
 
     ```shell {name=bookinfo:gw-inject-create-gateway}
-    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/sail-operator/refs/heads/release-2.2/chart/samples/ingress-gateway.yaml
+    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/sail-operator/refs/heads/release-2.3/chart/samples/ingress-gateway.yaml
     ```
 
 2.  Configure the `bookinfo` application to use the newly created gateway by running this command:
 
     ```shell {name=bookinfo:gw-inject-configure}
-    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/networking/bookinfo-gateway.yaml
+    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/networking/bookinfo-gateway.yaml
     ```
 
     :::note
@@ -259,7 +259,7 @@ With the Kubernetes Gateway API, a gateway is deployed through the creation of a
 2.  Create and configure a gateway with the `Gateway` and `HTTPRoute` resources by executing the command below:
 
     ```shell {name=bookinfo:gw-api-create-gateway}
-    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.30/samples/bookinfo/gateway-api/bookinfo-gateway.yaml 
+    kubectl -n bookinfo apply -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/bookinfo/gateway-api/bookinfo-gateway.yaml 
     ```
 
     :::note
