@@ -85,8 +85,8 @@
       "updated_at": "2026-12-10T07:44:53Z"
     },
     "docs/en/about/release-notes/alauda-service-mesh-v2.3.mdx": {
-      "sha256": "5035a92311ede710239463cd20382cc01bc220893291602c907c4f08839e055e",
-      "size": 11120,
+      "sha256": "8f6e1ab6e712d4fa4015e4a4410601ed32b84b4e5587760007b8b7b74f2cfdff",
+      "size": 10724,
       "description": "Release notes for Alauda Service Mesh v2.3.0: supported versions (Istio v1.31.5, with v1.30.4 bundled for updates from v2.2; Kiali operator v2.33.2), Istio 1.31 features (weighted waypoint canaries, `meshConfig.defaultTrafficPolicy`, zone-aware load balancing, `ProxyConfig.connectionSettings` with the `EDGE` profile, `serviceEntryVisibility`, Gateway API v1.6) and the ISTIO-SECURITY-2026-007 to 010 fixes. Upgrade considerations separate the changes that `spec.values.compatibilityVersion: \"1.30\"` reverts (strict gateway merging, unhealthy endpoints) from those that cannot be reverted (gateway upstream spans, ambient trust domain enforcement, internal annotations, JWKS limits, empty ServiceEntry workload selectors, HTTP 500 for routes without backends, `source_app` labels, istioctl certificate verification, exact debug `proxyID`, Kubernetes API timeouts), plus `TCPRoute`, Kiali `use_waypoint_name`, and default ZTunnel resource limits. Also summarizes Kiali 2.28 to 2.33 features.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-12-11T13:45:55Z"
