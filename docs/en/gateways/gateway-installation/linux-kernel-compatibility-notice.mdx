@@ -55,7 +55,7 @@ Skip this section if your kernel version is 4.11 or later.
        containers:
        - name: istio-proxy
        {{- if contains "/" (annotation .ObjectMeta `sidecar.istio.io/proxyImage` .Values.global.proxy.image) }}
-         image: "{{ annotation .ObjectMeta `sidecar.istio.io/proxyImage` .Values.global.proxy.image }}"
+         image: {{ annotation .ObjectMeta `sidecar.istio.io/proxyImage` .Values.global.proxy.image | quote }}
        {{- else }}
          image: "{{ .ProxyImage }}"
        {{- end }}
@@ -68,9 +68,9 @@ Skip this section if your kernel version is 4.11 or later.
          - router
          - --domain
          - $(POD_NAMESPACE).svc.{{ .Values.global.proxy.clusterDomain }}
-         - --proxyLogLevel={{ annotation .ObjectMeta `sidecar.istio.io/logLevel` .Values.global.proxy.logLevel }}
-         - --proxyComponentLogLevel={{ annotation .ObjectMeta `sidecar.istio.io/componentLogLevel` .Values.global.proxy.componentLogLevel }}
-         - --log_output_level={{ annotation .ObjectMeta `sidecar.istio.io/agentLogLevel` .Values.global.logging.level }}
+         - {{ printf "--proxyLogLevel=%s" (annotation .ObjectMeta `sidecar.istio.io/logLevel` .Values.global.proxy.logLevel) | quote }}
+         - {{ printf "--proxyComponentLogLevel=%s" (annotation .ObjectMeta `sidecar.istio.io/componentLogLevel` .Values.global.proxy.componentLogLevel) | quote }}
+         - {{ printf "--log_output_level=%s" (annotation .ObjectMeta `sidecar.istio.io/agentLogLevel` .Values.global.logging.level) | quote }}
        {{- if .Values.global.sts.servicePort }}
          - --stsPort={{ .Values.global.sts.servicePort }}
        {{- end }}
@@ -147,6 +147,10 @@ Skip this section if your kernel version is 4.11 or later.
          {{- if .CompliancePolicy }}
          - name: COMPLIANCE_POLICY
            value: "{{ .CompliancePolicy }}"
+         {{- if eq .CompliancePolicy "fips-140-3" }}
+         - name: GODEBUG
+           value: "fips140=only"
+         {{- end }}
          {{- end }}
          - name: ISTIO_META_APP_CONTAINERS
            value: "{{ $containers | join "," }}"
@@ -214,6 +218,8 @@ Skip this section if your kernel version is 4.11 or later.
          {{- if eq .Values.global.pilotCertProvider "istiod" }}
          - mountPath: /var/run/secrets/istio
            name: istiod-ca-cert
+         - mountPath: /var/run/secrets/istio/crl
+           name: istio-ca-crl
          {{- end }}
          - mountPath: /var/lib/istio/data
            name: istio-data
@@ -250,7 +256,7 @@ Skip this section if your kernel version is 4.11 or later.
        {{- if (isset .ObjectMeta.Annotations `sidecar.istio.io/bootstrapOverride`) }}
        - name: custom-bootstrap-volume
          configMap:
-           name: {{ annotation .ObjectMeta `sidecar.istio.io/bootstrapOverride` "" }}
+           name: {{ annotation .ObjectMeta `sidecar.istio.io/bootstrapOverride` "" | quote }}
        {{- end }}
        # SDS channel between istioagent and Envoy
        - emptyDir:
@@ -287,6 +293,10 @@ Skip this section if your kernel version is 4.11 or later.
            name: {{ .Values.global.trustBundleName | default "istio-ca-root-cert" }}
        {{- end }}
        {{- end }}
+       - name: istio-ca-crl
+         configMap:
+           name: {{ .Values.pilot.crlConfigMapName | default "istio-ca-crl" }}
+           optional: true
        {{- if .Values.global.mountMtlsCerts }}
        # Use the key and cert mounted to /etc/certs/ for the in-cluster mTLS communications.
        - name: istio-certs

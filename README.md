@@ -93,6 +93,18 @@ Istio 版本更新会产出新的 Operator 构建，使用如下脚本更新 `do
 ./hack/update-links-in-docs.sh 1.31 1.30 2.3 2.2
 ```
 
+### 同步网关注入模板
+
+`docs/en/gateways/gateway-installation/linux-kernel-compatibility-notice.mdx` 让用户用文档里的整份网关注入模板覆盖默认模板，模板落后时网关会一直停在旧版本的模板上。每次升级 Istio（包括 patch 版本）都要从 Istio fork 对应分支取模板同步，唯一有意的改动（`sysctls: []`）由脚本自动处理：
+
+```bash
+# 用法: ./hack/sync-gateway-template-in-docs.sh [--check] <gateway-injection-template.yaml>
+git -C <istio fork 目录> show origin/istio-1.31:manifests/charts/istio-control/istio-discovery/files/gateway-injection-template.yaml > /tmp/gw.yaml
+./hack/sync-gateway-template-in-docs.sh /tmp/gw.yaml
+```
+
+上游的 sysctls 结构变了时脚本会报错退出，需要人工核对文档的两个场景（包括场景 2 的 `securityContext` 片段）。
+
 ### Sail Operator 和 Istio 新版本内容同步更新
 
 让 AI 读取当前版本到新版本更新的内容：
