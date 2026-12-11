@@ -3,7 +3,7 @@
 #
 # 被以下测试脚本 source 复用：
 #   - runme-test_update-inplace.sh（独立测试入口）
-#   - runme-test_update-operator.sh（Operator 升级测试：部署后先升级 Operator，再升级 Istio）
+#   - runme-test_update-sidecar-mode-inplace-with-operator.sh（Operator 升级测试：部署后先升级 Operator，再升级 Istio）
 #
 # 注意：本文件是 source 库，函数名不带 test_ 前缀（run.sh 按字母序取第一个 test_* 函数）。
 

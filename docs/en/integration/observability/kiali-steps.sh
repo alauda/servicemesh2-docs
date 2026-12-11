@@ -3,7 +3,7 @@
 #
 # 被以下测试脚本 source 复用：
 #   - runme-test_kiali.sh（独立测试入口）
-#   - updating/upgrade-kiali/runme-test_upgrade-kiali.sh（Operator 升级测试：旧版 Operator 上部署实例）
+#   - updating/upgrade-kiali/runme-test_upgrade-kiali-with-operator.sh（Operator 升级测试：旧版 Operator 上部署实例）
 #
 # 注意：本文件是 source 库，函数名不带 test_ 前缀（run.sh 按字母序取第一个 test_* 函数）。
 

@@ -2,9 +2,9 @@
 # Operator 升级测试公共步骤库（先装旧版 Operator，再经 OLM 升级到新版）
 #
 # 被以下测试脚本 source 复用：
-#   - update-mesh/runme-test_update-operator.sh（servicemesh-operator2，sidecar）
-#   - update-ambient-mode/runme-test_update-operator-ambient.sh（servicemesh-operator2，ambient）
-#   - upgrade-kiali/runme-test_upgrade-kiali.sh（kiali-operator）
+#   - update-mesh/runme-test_update-sidecar-mode-inplace-with-operator.sh（servicemesh-operator2，sidecar）
+#   - update-ambient-mode/runme-test_update-ambient-mode-with-operator.sh（servicemesh-operator2，ambient）
+#   - upgrade-kiali/runme-test_upgrade-kiali-with-operator.sh（kiali-operator）
 #
 # 依赖 docs-runme-tests 框架函数：operator_upgrade_csvs / operator_installed_csv /
 #   ensure_operator_uninstalled / install_operator_cli / approve_operator_upgrade
@@ -154,15 +154,4 @@ bookinfo_productpage_ok() {
     done
     log_error "productpage 访问失败 (Pod ${pod:-<none>}, HTTP ${code:-<none>})"
     return 1
-}
-
-# 失败时提示 FIPS：Operator 在 FIPS 节点上会给 istiod 设置 COMPLIANCE_POLICY
-fips_hint() {
-    local policy
-    policy=$(kubectl -n istio-system get deploy istiod \
-        -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="COMPLIANCE_POLICY")].value}' 2>/dev/null || true)
-    if [ -n "$policy" ]; then
-        log_warn "istiod COMPLIANCE_POLICY=${policy}（FIPS 节点）。2.3 Operator 对 Istio 1.30.x 的 ztunnel 不再注入 TLS12_ENABLED，" \
-            "ztunnel 只用 TLS 1.3，与 istiod 的 TLS 1.2 不兼容，ambient 流量会中断（已知问题）"
-    fi
 }

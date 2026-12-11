@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kiali Operator 升级测试（upgrade-kiali 文档）
-# 前提：集群上已有 istio-system 网格（Case 12 中由 update-operator --no-cleanup 提供）
+# 前提：集群上已有 istio-system 网格（Case 12 中由 update-sidecar-mode-inplace-with-operator --no-cleanup 提供）
 # 流程：卸载现有 kiali-operator（含 CRD，已卸载则跳过）→ 以 Manual 审批装旧版（2.27）
 #       → 按 kiali.mdx 部署 Kiali 实例 → 批准 Operator 升级
 #       → 按文档 Post-Upgrade Verification 校验 Kiali Server 已随之升级
@@ -30,7 +30,7 @@ _kiali_server_version() {
     eval "$cmd" 2>/dev/null | grep -oE 'Version: v[0-9][^, ]*' | head -n 1 | sed 's/^Version: //'
 }
 
-test_upgrade_kiali() {
+test_upgrade_kiali_with_operator() {
     log_info "=========================================="
     log_info "开始 Kiali Operator 升级测试"
     log_info "=========================================="
@@ -44,9 +44,9 @@ test_upgrade_kiali() {
     fi
     [ "$rc" -eq 0 ] || return 1
 
-    # 前提网格由 update-operator --no-cleanup 提供；它跳过或提前失败时这里没有网格
+    # 前提网格由 update-sidecar-mode-inplace-with-operator --no-cleanup 提供；它跳过或提前失败时这里没有网格
     if ! kubectl get istio default >/dev/null 2>&1; then
-        skip_test_env "未找到 Istio 资源 default（前置的 update-operator 未部署网格）"
+        skip_test_env "未找到 Istio 资源 default（前置的 update-sidecar-mode-inplace-with-operator 未部署网格）"
         return 0
     fi
 
@@ -104,7 +104,7 @@ EOF
     return 0
 }
 
-cleanup_upgrade_kiali() {
+cleanup_upgrade_kiali_with_operator() {
     log_info "=========================================="
     log_info "清理 Kiali Operator 升级测试资源"
     log_info "=========================================="

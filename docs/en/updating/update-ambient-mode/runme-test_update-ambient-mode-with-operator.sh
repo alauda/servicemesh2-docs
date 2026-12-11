@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Operator 升级测试（sidecar 模式）
+# Operator 升级测试（ambient 模式）
 # 流程：卸载现有 servicemesh-operator2（含 CRD，已卸载则跳过）→ 以 Manual 审批装旧版（2.2）
-#       → 按 update-inplace 文档部署 Istio v1.30.4 + bookinfo
-#       → 批准 Operator 升级到新版（文档 "About Operator update process"）
-#       → 校验控制面未被自动升级（仍 v1.30.4 且恢复 Healthy）、流量正常 → 按文档把 Istio 升到 v1.31.5
-# 清理：update-inplace:cleanup；Operator 不是新版时卸载干净
+#       → 按 updating-ambient-components 文档部署 v1.30.4 的 ambient 网格 + bookinfo
+#       → 批准 Operator 升级到新版
+#       → 校验三组件未被自动升级（仍 v1.30.4 且恢复 Healthy）、工作负载与连通性正常
+#       → 按文档 控制面 → IstioCNI → ZTunnel 升到 v1.31.5 并再次校验
+# 清理：update-ambient:cleanup；Operator 不是新版时卸载干净
 
 set -e
 
@@ -15,11 +16,11 @@ source "$FRAMEWORK_ROOT/framework/verify.sh"
 source "$FRAMEWORK_ROOT/projects/mesh/project.sh"
 
 source "$DOC_REPO_ROOT/docs/en/updating/operator-upgrade-steps.sh"
-source "$DOC_REPO_ROOT/docs/en/updating/update-mesh/update-inplace-steps.sh"
+source "$DOC_REPO_ROOT/docs/en/updating/update-ambient-mode/updating-ambient-components-steps.sh"
 
-test_update_operator() {
+test_update_ambient_mode_with_operator() {
     log_info "=========================================="
-    log_info "开始 Operator 升级测试（sidecar）"
+    log_info "开始 Operator 升级测试（ambient）"
     log_info "=========================================="
 
     local rc=0
@@ -36,58 +37,49 @@ test_update_operator() {
     operator_upgrade_prepare "$MESH_OPERATOR" "$MESH_OPERATOR_NS" "$OPUP_FROM_CSV" \
         "$MESH_CRD_REGEX" uninstall-mesh "$MESH_CR_RESOURCES" || return 1
 
-    # 2. 旧版 Operator 上部署网格与 bookinfo（update-inplace 文档 Procedure）
-    log_info "步骤 2: 部署 Istio 起始版本与 bookinfo"
-    update_inplace_deploy || return 1
-    bookinfo_productpage_ok || return 1
+    # 2. 旧版 Operator 上部署 ambient 网格（updating-ambient-components 文档）
+    log_info "步骤 2: 部署起始版本的 ambient 网格与 bookinfo"
+    ambient_update_deploy || return 1
+    ambient_update_verify || return 1
 
     # 3. 批准 Operator 升级
     log_info "步骤 3: 批准 Operator 升级到 $OPUP_TO_CSV"
-    local istiod_before cni_before
+    local istiod_before cni_before ztunnel_before
     istiod_before=$(pod_uids istio-system app=istiod)
     cni_before=$(pod_uids istio-cni k8s-app=istio-cni-node)
+    ztunnel_before=$(pod_uids ztunnel app=ztunnel)
     approve_operator_upgrade "$MESH_OPERATOR" "$MESH_OPERATOR_NS" "$OPUP_TO_CSV" || return 1
 
-    # 4. 校验：Operator 升级不自动升级控制面，网格不中断
-    #    新 Operator 可能为同一 Istio 版本换用新构建的镜像并滚动更新组件，等待恢复 Healthy
-    log_info "步骤 4: 校验 Operator 升级后网格状态"
+    # 4. 校验：三组件未被自动升级（仍 v1.30.4 且恢复 Healthy），ambient 流量正常
+    #    新 Operator 可能为同一 Istio 版本换用新构建的镜像并滚动更新组件
+    log_info "步骤 4: 校验 Operator 升级后 ambient 网格状态"
     sleep 30  # 留出新 Operator 调和时间
-    wait_mesh_healthy v1.30.4 istio istiocni || return 1
-    local output
-    output=$(runme run update-inplace:get-istio-install 2>&1)
-    if ! __cmp_lines "$output" "$(cat <<'EOF'
-+ Healthy
-+ v1.30.4
-EOF
-    )"; then
-        log_error "Operator 升级后 Istio 状态异常"
-        log_error "实际输出: $output"
-        return 1
-    fi
+    wait_mesh_healthy v1.30.4 istio istiocni ztunnel || return 1
     note_pods_changed "istiod" "$istiod_before" "$(pod_uids istio-system app=istiod)"
     note_pods_changed "istio-cni-node" "$cni_before" "$(pod_uids istio-cni k8s-app=istio-cni-node)"
-    bookinfo_productpage_ok || return 1
+    note_pods_changed "ztunnel" "$ztunnel_before" "$(pod_uids ztunnel app=ztunnel)"
+    ambient_update_verify || return 1
 
-    # 5. 按 update-inplace 文档升级 Istio 到新版 Operator 支持的版本
-    log_info "步骤 5: 升级 Istio 控制面与 Istio CNI"
-    update_inplace_upgrade_istio || return 1
-    bookinfo_productpage_ok || return 1
+    # 5. 按文档升级三组件并再次校验
+    log_info "步骤 5: 升级 ambient 组件"
+    ambient_update_upgrade || return 1
+    ambient_update_verify || return 1
 
     log_success "=========================================="
-    log_success "Operator 升级测试（sidecar）完成，所有验证通过！"
+    log_success "Operator 升级测试（ambient）完成，所有验证通过！"
     log_success "=========================================="
     return 0
 }
 
-cleanup_update_operator() {
+cleanup_update_ambient_mode_with_operator() {
     log_info "=========================================="
-    log_info "清理 Operator 升级测试（sidecar）资源"
+    log_info "清理 Operator 升级测试（ambient）资源"
     log_info "=========================================="
 
     local rc=0
     # 测试跳过或中途失败时资源不全，文档块会因 NotFound 失败
-    doc_cleanup_or_fallback update-inplace:cleanup \
-        istio/default istiocni/default ns/bookinfo ns/istio-system ns/istio-cni ||
+    doc_cleanup_or_fallback update-ambient:cleanup \
+        ns/bookinfo istio/default istiocni/default ztunnel/default ns/istio-system ns/istio-cni ns/ztunnel ||
         { log_error "清理网格资源失败"; rc=1; }
 
     # Operator 停在旧版（测试中途失败）时卸载干净
