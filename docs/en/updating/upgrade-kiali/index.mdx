@@ -63,34 +63,6 @@ Kiali now sends its requests to Prometheus, the tracing backend, Grafana, and is
 
 When you select the tracing node on the **Mesh** page, the tracing diagnosis no longer provides the Tester, which ran a test query with an edited configuration. Configuration Discovery is still available. To change the tracing configuration, edit `spec.external_services.tracing` in the `Kiali` resource.
 
-## Upgrade Notes for Kiali v2.27
-
-Review the following changes before you upgrade from v2.22.z to v2.27.z. Neither change blocks the upgrade.
-
-### The `kiali_health_status` metric is now opt-in
-
-Kiali v2.22 wrote the `kiali_health_status` metric whenever the health cache and Kiali metrics were both enabled. The metric was redefined in v2.24 to produce a much lower cardinality of time series and is now disabled by default. If you built alerts or dashboards on this metric, enable it again after the upgrade:
-
-```yaml
-spec:
-  server:
-    observability:
-      metrics:
-        health_status:
-          enabled: true
-```
-
-The metric name is unchanged, but its attributes are different. Existing time series remain in Prometheus until they expire.
-
-### Deprecated `spec.istio_labels` fields
-
-Kiali v2.27 ignores the following fields and uses the standard constant values instead. Remove them from your `Kiali` resource:
-
-- `spec.istio_labels.egress_gateway_label`
-- `spec.istio_labels.ingress_gateway_label`
-- `spec.istio_labels.injection_label_name`
-- `spec.istio_labels.injection_label_rev`
-
 ## Post-Upgrade Verification
 
 After upgrading the Operator, you should verify that the new version of Kiali Server is running correctly and that the Kiali UI is accessible.

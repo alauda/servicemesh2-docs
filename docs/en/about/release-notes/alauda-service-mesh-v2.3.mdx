@@ -22,7 +22,7 @@ Alauda Service Mesh v2.3 is built on the [Istio](https://istio.io/) project and 
     - **Traffic management**: A mesh-wide baseline `connectionPool` and `outlierDetection` (`meshConfig.defaultTrafficPolicy`), zone-aware load balancing for sidecars (`zoneAwareLbSetting`), the `ALLOW_ANY_DYNAMIC_DNS` outbound traffic policy mode for sidecars, `~` exclusions in `Sidecar` egress hosts, `prefixRewrite` in HTTP redirects, `budgetInterval` in retry budgets, and HTTP/2 keepalive settings in `DestinationRule`.
     - **Proxy configuration**: `connectionSettings` in `ProxyConfig` for listener buffer limits, HTTP timeouts, HTTP/2 settings, and path and header normalization, with an `EDGE` profile that applies edge-proxy defaults to gateways.
     - **Visibility**: `meshConfig.serviceEntryVisibility` controls which namespaces can see a `ServiceEntry`. Ambient mode enforces it by default; sidecars enforce it when `applyToSidecars` is set.
-    - **Gateway API**: Gateway API v1.6 support, including `TCPRoute` at `gateway.networking.k8s.io/v1`. See [Gateway API resources that Istio ignores on Alauda Container Platform](./alauda-service-mesh-v2.3-known-issues.mdx#gateway-api-resources-ignored).
+    - **Gateway API**: Gateway API v1.6 support. See [Gateway API resources that Istio ignores on Alauda Container Platform](./alauda-service-mesh-v2.3-known-issues.mdx#gateway-api-resources-ignored).
     - **Telemetry**: Multiple application metrics endpoints per pod (`prometheus.istio.io/scrape-targets` annotation) and opt-in mTLS-protected metrics ports on sidecars (`ENVOY_SECURE_METRICS_PORT`).
     - **Security**: Fixes for the security bulletins [ISTIO-SECURITY-2026-007](https://istio.io/latest/news/security/istio-security-2026-007/), [ISTIO-SECURITY-2026-008](https://istio.io/latest/news/security/istio-security-2026-008/), [ISTIO-SECURITY-2026-009](https://istio.io/latest/news/security/istio-security-2026-009/), and [ISTIO-SECURITY-2026-010](https://istio.io/latest/news/security/istio-security-2026-010/), which affect Istio 1.30.4.
 - References
@@ -64,7 +64,7 @@ Review the following changes before you update. No compatibility version or opti
 - **ServiceEntry workload selector**: A `ServiceEntry` with an empty `workloadSelector` no longer selects every workload in its namespace. Add labels to the selector of each such resource.
 - **Gateway API routes**: An `HTTPRoute` without `backendRefs` returns HTTP status code 500 instead of 404.
 - **Metric labels**: The `source_app` and `destination_app` metric labels take the value of the `app` pod label when a pod also has the `app.kubernetes.io/name` label. Istio 1.30 used `app.kubernetes.io/name`. Update the dashboards and alerts that filter on these labels.
-- **istioctl**: istioctl verifies the istiod certificate when it connects to XDS, for example in `istioctl proxy-status`. Pass `--insecure`, or set `ISTIOCTL_INSECURE=true`, to skip the verification.
+- **istioctl**: Commands that connect to istiod over XDS, such as `istioctl proxy-status`, `istioctl version`, and `istioctl remote-clusters`, verify the istiod certificate against the root certificate in the `istio-ca-root-cert` ConfigMap of the control plane namespace. istiod writes this ConfigMap only to the namespaces that its `discoverySelectors` select, so if you set `discoverySelectors`, keep the control plane namespace selected, as described in [Using `DiscoverySelectors`](../../installing/installing-service-mesh/scoping-the-service-mesh/using-discovery-selectors.mdx). To skip the verification, pass `--insecure` or set `ISTIOCTL_INSECURE=true`.
 - **Debug endpoints**: The `proxyID` parameter of istiod debug endpoints must be the full `<pod>.<namespace>` name. Short forms such as `proxyID=istio-ingressgateway` no longer match.
 - **Kubernetes API timeouts**: Istio components time out a Kubernetes API request that gets no response headers within 90 seconds (`ISTIO_KUBE_HEADER_TIMEOUT`), or that does not complete within 15 minutes (`ISTIO_KUBE_REQUEST_TIMEOUT`). On a slow API server, raise these values on the affected component, or set them to `0` to remove the limit.
 
@@ -79,7 +79,7 @@ Review the following changes before you update. No compatibility version or opti
 - Updated Kiali to version 2.33.
     - **Ambient**: Ambient L7 configuration validation, and port naming checks for services whose workloads are in ambient mode.
     - **Validation**: Fewer false positives, validations that honor the egress scope of `Sidecar` resources, and the `kiali.io/ignore-validations` annotation to ignore all or selected validations of an object.
-    - **Gateway API**: Gateway API v1.6 resources, including `TCPRoute` and `UDPRoute` when the cluster provides them at `v1`.
+    - **Gateway API**: Gateway API v1.6 resources.
     - **Mesh page**: Every control plane is shown during a canary update.
     - **User interface**: PatternFly 6.6, a new YAML editor, glass and high-contrast themes, configurable list columns, and the language selector moved to **Preferences**.
     - **Authentication**: OAuth2 client credentials for Prometheus, Grafana, and tracing (`auth.oauth2`), TLS key exchange groups (`deployment.tls_config.groups`), and OpenID Connect logout (`auth.openid.post_logout_redirect_uri`).
