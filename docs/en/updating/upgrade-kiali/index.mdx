@@ -71,7 +71,7 @@ After upgrading the Operator, you should verify that the new version of Kiali Se
 
 1.  Check the Kiali Server pod status to ensure it is running:
 
-    ```shell
+    ```shell {name=upgrade-kiali:get-kiali-pods}
     kubectl get pods -A -l app.kubernetes.io/name=kiali
     ```
 
@@ -79,20 +79,20 @@ After upgrading the Operator, you should verify that the new version of Kiali Se
 
     **Example output**
 
-    ```shell
+    ```shell {name=upgrade-kiali:get-kiali-pods-output}
     NAMESPACE      NAME                    READY   STATUS    RESTARTS   AGE
     istio-system   kiali-d764748f9-xzmwk   1/1     Running   0          2m36s
     ```
 
     Verify the upgraded version by checking the logs:
 
-    ```shell
+    ```shell {name=upgrade-kiali:get-kiali-version}
     kubectl -n <namespace> logs <kiali-pod-name> | grep "Version:"
     ```
 
     **Example output**
 
-    ```shell
+    ```shell {name=upgrade-kiali:get-kiali-version-output}
     INF Kiali: Version: <real-version>, Commit: <real-commit>
     ```
 
