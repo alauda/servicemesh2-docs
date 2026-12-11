@@ -211,11 +211,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/gateways/gateway-installation/linux-kernel-compatibility-notice.mdx": {
-      "sha256": "4d262e27554e095e86df53abfcb72f9e2c4572ba9195bd29990bef2b02cbf1c3",
-      "size": 17398,
+      "sha256": "133fd091c3d94453725df84fcc24262282e6e0977062b5102c000918d59f3d70",
+      "size": 19842,
       "description": "Configuration workaround for nodes running Linux kernels older than 4.11 (e.g., CentOS 7), where the default `net.ipv4.ip_unprivileged_port_start` sysctl is unavailable. Provides two scenarios — gateways listening on ports >= 1024 (set `sysctls: []`) and ports < 1024 (also add the `NET_BIND_SERVICE` capability, or optionally run as root) — for both Istio Gateway (patching the `sidecarInjectorWebhook.templates.gateway` injection template on the `Istio` CR with `jq`) and Kubernetes Gateway API (via an `asm-kube-gateway-options` ConfigMap referenced through `infrastructure.parametersRef`).",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-05-16T09:39:26Z"
+      "updated_at": "2026-12-11T11:40:25Z"
     },
     "docs/en/gateways/index.mdx": {
       "sha256": "50a81cfd1304be62365de81e7daa6e051c21ee87f16d65ef49be83633f9a89d8",
