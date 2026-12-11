@@ -157,7 +157,7 @@ This section exists so that you can walk through the update process from a known
 
 - You are logged in to the Alauda Container Platform web console as **cluster-admin**.
 - You have installed the **Alauda Container Platform Multi-Network** (previously **Alauda Container Platform Networking for Multus**) Cluster Plugin.
-- kube-ovn is v4.1.5 or later and uses overlay networking. Ambient mode does not work on a kube-ovn underlay network; see [Ambient mode does not work on a kube-ovn underlay network](../../about/release-notes/alauda-service-mesh-v2.2-known-issues.mdx#ambient-mode-requires-kube-ovn-overlay).
+- kube-ovn is v4.1.5 or later and uses overlay networking. Ambient mode does not work on a kube-ovn underlay network; see [Ambient mode does not work on a kube-ovn underlay network](../../about/release-notes/alauda-service-mesh-v2.3-known-issues.mdx#ambient-mode-requires-kube-ovn-overlay).
 - You have upgraded the Alauda Service Mesh Operator to version 2.1.2 or later, and the new target version is available in the Operator. For more information, see [Understanding Operator updates and channels](../update-mesh/index.mdx#understanding-operator-updates-and-channels).
 - Istio is deployed in ambient mode. In this example, the `Istio`, `IstioCNI`, and `ZTunnel` resources are all named `default`.
 - The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.31 supports Kubernetes 1.32 to 1.37, and Istio 1.30 supports Kubernetes 1.32 to 1.36, so a cluster on a Kubernetes version that Istio 1.30 supports can be updated to Istio 1.31 without a Kubernetes upgrade.
@@ -228,13 +228,6 @@ Update the Istio CNI plugin only after the control plane update has completed, b
     default   istio-cni   ambient   True    Healthy   v1.31.5   15m
     ```
 
-:::note
-Updating the Istio CNI plugin to 1.30 changes two defaults for ambient workloads:
-
-- DNS capture is enabled. The Istio CNI reconciles the in-pod redirection rules of already enrolled workloads when it starts, so you do not have to restart them.
-- The Istio CNI agent now honors `values.cni.excludeNamespaces`. Enrolled workloads in an excluded namespace are removed from the mesh.
-:::
-
 For details about the `IstioCNI` resource and its update behavior, see [The Istio CNI update process](../update-mesh/istio-cni.mdx).
 
 ### Updating the ZTunnel proxy
@@ -243,6 +236,10 @@ Update the ZTunnel proxy last, after both the control plane and the CNI plugin r
 
 :::warning
 Replacing a ZTunnel pod can reset long-lived TCP connections on that node. If your workloads hold long-lived connections, review [The ZTunnel update process](./ztunnel-update-process.mdx) before this step and choose an appropriate mitigation.
+:::
+
+:::note
+For ZTunnel v1.31.5, the Operator sets a default CPU limit of `2000m` and a default memory limit of `1024Mi` on the ZTunnel container. A limit that you set in `spec.values.ztunnel.resources.limits` of the `ZTunnel` resource takes precedence. If ZTunnel on a large node needs more memory, set a higher limit before you change the version.
 :::
 
 1. Set the `spec.version` field of the `ZTunnel` resource to the same version as the control plane:

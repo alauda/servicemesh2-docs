@@ -28,33 +28,40 @@ The latest patch versions for each release can be found in the [Release Notes](.
 
 When upgrading, you need to upgrade the Operator version in sequence according to the upgrade path. Upgrading the Operator will automatically upgrade the `Kiali` instance (Kiali Server) version.
 
-## Upgrade Notes for Kiali v2.27
+## Upgrade Notes for Kiali v2.33
 
-Review the following changes before you upgrade from v2.22.z to v2.27.z. Neither change blocks the upgrade.
+Review the following changes before you upgrade from v2.27.z to v2.33.z. None of them blocks the upgrade.
 
-### The `kiali_health_status` metric is now opt-in
+### Custom health reports Failure for a failure threshold of 0
 
-Kiali v2.22 wrote the `kiali_health_status` metric whenever the health cache and Kiali metrics were both enabled. The metric was redefined in v2.24 to produce a much lower cardinality of time series and is now disabled by default. If you built alerts or dashboards on this metric, enable it again after the upgrade:
+Kiali v2.27 treated a `failure` threshold of `0` in a custom health tolerance as unset, so a matching error rate could at most make a workload `Degraded`. Kiali v2.33 applies the threshold as written: with a threshold of `0`, any matching error rate makes the workload `Failure`, in the health indicators and on the graph edges. A tolerance without the `failure` field has a threshold of `0` as well, so this change affects every tolerance in `spec.health_config.rate[].tolerance[]` that sets `failure: 0` or omits `failure`. The default tolerances are not affected. To keep the previous result, set an explicit `failure` threshold greater than `0` in each of these tolerances:
 
 ```yaml
 spec:
-  server:
-    observability:
-      metrics:
-        health_status:
-          enabled: true
+  health_config:
+    rate:
+      - namespace: ".*"
+        tolerance:
+          - code: "5\\d\\d"
+            degraded: 0
+            failure: 10
 ```
 
-The metric name is unchanged, but its attributes are different. Existing time series remain in Prometheus until they expire.
+### Port naming validations for ambient workloads
 
-### Deprecated `spec.istio_labels` fields
+Kiali v2.33 also checks the ports of services whose workloads are in ambient mode, and reports `KIA0601` (port name) and `KIA0602` (`appProtocol`) for them. Kiali v2.27 checked only services with sidecar workloads, so these validations can appear after the upgrade. Name the ports in the `<protocol>[-<suffix>]` form, or set an `appProtocol` that names a supported protocol. To ignore the validations of a service, annotate it with `kiali.io/ignore-validations`, which takes a comma-separated list of validation codes, or an empty value to ignore all validations:
 
-Kiali v2.27 ignores the following fields and uses the standard constant values instead. Remove them from your `Kiali` resource:
+```shell
+kubectl annotate service <service-name> -n <namespace> kiali.io/ignore-validations=KIA0601,KIA0602
+```
 
-- `spec.istio_labels.egress_gateway_label`
-- `spec.istio_labels.ingress_gateway_label`
-- `spec.istio_labels.injection_label_name`
-- `spec.istio_labels.injection_label_rev`
+### Kiali honors the proxy environment variables
+
+Kiali now sends its requests to Prometheus, the tracing backend, Grafana, and istiod through the proxy defined by the `HTTP_PROXY` and `HTTPS_PROXY` environment variables of the Kiali container. If you set these variables, for example in `spec.deployment.custom_envs`, also set `NO_PROXY` to the cluster-internal addresses, such as `.svc`, `.cluster.local`, and the cluster IP range, otherwise these requests go to the proxy and fail.
+
+### The tracing configuration Tester is removed
+
+When you select the tracing node on the **Mesh** page, the tracing diagnosis no longer provides the Tester, which ran a test query with an edited configuration. Configuration Discovery is still available. To change the tracing configuration, edit `spec.external_services.tracing` in the `Kiali` resource.
 
 ## Post-Upgrade Verification
 
