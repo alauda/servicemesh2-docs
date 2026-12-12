@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # mTLS 严格模式测试脚本
 # 测试范围：docs/en/installing/mtls.mdx「Enabling strict mTLS mode by using the namespace」
-#           小节（第 39-48 行），为 bookinfo 命名空间下发 PeerAuthentication(STRICT)。
+#           小节（第 57-66 行），为 bookinfo 命名空间下发 PeerAuthentication(STRICT)。
 #
 # 说明：取文档中 {name=mtls:peerauthentication-strict} 代码块（runme print），
 #       将占位符 <namespace> 替换为 bookinfo、去除 # [!code callout] 渲染标记后下发。
@@ -33,7 +33,7 @@ test_mtls() {
     fi
 
     # 步骤 1：渲染文档代码块并下发 PeerAuthentication(STRICT)
-    # 取 mtls.mdx 的 {name=mtls:peerauthentication-strict} 块（第 39-48 行），
+    # 取 mtls.mdx 的 {name=mtls:peerauthentication-strict} 块（第 57-66 行），
     # 将占位符 <namespace> 替换为 ${ns}，并去除行尾 # [!code callout] 文档渲染标记。
     log_info "步骤 1: 渲染并下发 PeerAuthentication(STRICT) 到命名空间 $ns"
     local manifest
