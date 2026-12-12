@@ -12,7 +12,7 @@ In Alauda Service Mesh, mTLS settings can be configured using the `Istio` resour
 
 `STRICT` mTLS mode can be configured using the `PeerAuthentication` and `DestinationRule` resources.
 
-Review the following `Istio` resources and concepts to configure mTLS settings properly:
+Review the following `Istio` resources and concepts to configure mTLS settings in sidecar mode. For ambient mode, see [mTLS in ambient mode](#mtls-in-ambient-mode).
 
 - **PeerAuthentication**
   Defines the mTLS mode accepted by sidecar proxies.
@@ -29,6 +29,24 @@ Review the following `Istio` resources and concepts to configure mTLS settings p
   Auto mTLS operates at the proxy level and requires no changes to application code.
 
 By default, `PeerAuthentication` is set to `PERMISSIVE` mode, allowing sidecars in the Service Mesh to accept both plain-text and mTLS-encrypted traffic.
+
+## mTLS in ambient mode \{#mtls-in-ambient-mode}
+
+In ambient mode, the ZTunnel proxy on each node provides mTLS for the workloads that run on that node. Application pods do not run sidecar proxies, and you do not need to change the applications.
+
+- **Automatic encryption**
+  Traffic between workloads in the ambient data plane is always encrypted. ZTunnel carries this traffic over HBONE, an mTLS tunnel between ZTunnel proxies, and identifies each workload by its service account.
+
+- **PeerAuthentication**
+  By default, ambient workloads also accept plain-text traffic from clients that are not in the mesh. When a `PeerAuthentication` policy with `STRICT` mode applies to a workload, ZTunnel rejects plain-text traffic before it reaches the workload. Use the same namespace-wide and mesh-wide policies as in sidecar mode, as described in the following sections.
+
+- **DestinationRule**
+  ZTunnel does not use the TLS settings of a `DestinationRule`. You do not need the `DestinationRule` resources described in this document to enable mTLS in ambient mode.
+
+- **Waypoint proxies**
+  Waypoint proxies apply L7 policies. Traffic between ZTunnel and a waypoint proxy is also carried over HBONE.
+
+To check that a workload uses mTLS, verify that the `PROTOCOL` column shows `HBONE` for the workload in the output of the `istioctl ztunnel-config workloads` command. See the verification steps in [Deploying the Bookinfo application in ambient mode](./ambient-mode/deploying-ambient-bookinfo.mdx).
 
 ## Enabling strict mTLS mode by using the namespace
 
@@ -85,7 +103,7 @@ spec:
     mode: STRICT
 ```
 
-Additionally, create a `DestinationRule` resource to disable mTLS for communication with the API server, as it does not have a sidecar. Apply similar `DestinationRule` configurations for other services without sidecars.
+Additionally, in sidecar mode, create a `DestinationRule` resource to disable mTLS for communication with the API server, as it does not have a sidecar. Apply similar `DestinationRule` configurations for other services without sidecars. In ambient mode, skip this step.
 
 **Example `DestinationRule` policy for the whole mesh**
 
