@@ -158,7 +158,7 @@ This section exists so that you can walk through the update process from a known
 - You are logged in to the Alauda Container Platform web console as **cluster-admin**.
 - You have installed the **Alauda Container Platform Multi-Network** (previously **Alauda Container Platform Networking for Multus**) Cluster Plugin.
 - kube-ovn is v4.1.5 or later and uses overlay networking. Ambient mode does not work on a kube-ovn underlay network; see [Ambient mode does not work on a kube-ovn underlay network](../../about/release-notes/alauda-service-mesh-v2.2-known-issues.mdx#ambient-mode-requires-kube-ovn-overlay).
-- You have upgraded the Alauda Service Mesh Operator to version 2.1.2 or later, and the new target version is available in the Operator. For more information, see [Understanding Operator updates and channels](../update-mesh/index.mdx#understanding-operator-updates-and-channels).
+- You have upgraded the Alauda Service Mesh v2 Operator to version 2.1.2 or later, and the new target version is available in the Operator. For more information, see [Understanding Operator updates and channels](../update-mesh/index.mdx#understanding-operator-updates-and-channels).
 - Istio is deployed in ambient mode. In this example, the `Istio`, `IstioCNI`, and `ZTunnel` resources are all named `default`.
 - The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.30 supports Kubernetes 1.32 to 1.36, and Istio 1.28 supports Kubernetes 1.30 to 1.34, so a cluster on Kubernetes 1.30 or 1.31 must be upgraded before you update Istio to 1.30.
 - You have installed `istioctl` on your local machine.
@@ -363,7 +363,7 @@ After updating to Istio 1.30 or later, this change has two consequences for trac
 - **Kiali shows no traces for ambient workloads** unless `external_services.tracing.use_waypoint_name` is set to `true` in the `Kiali` resource. With this setting, Kiali looks up traces by the waypoint name and uses the span tags (such as `istio.destination_canonical_service`) to attribute spans to the correct workloads. The setting has no effect on sidecar-mode workloads.
 - **Traces recorded before the update stay under the old per-service names** (for example `productpage.bookinfo.svc.cluster.local`), while new traces appear under `waypoint.<namespace>`. This discontinuity in trace queries is expected. In the Jaeger UI, select the `waypoint.<namespace>` service and narrow the results with the **Operation** dropdown or a tag filter such as `istio.destination_canonical_service=<service>`.
 
-If Alauda Build of Kiali is installed with tracing integration (see [Integrating distributed tracing platform with Alauda Build of Kiali](../../integration/observability/kiali.mdx#integrating-distributed-tracing-platform-with-alauda-build-of-kiali)), enable the setting:
+If Alauda Service Mesh Console is installed with tracing integration (see [Integrating distributed tracing platform with Alauda Service Mesh Console](../../integration/observability/kiali.mdx#integrating-distributed-tracing-platform-with-alauda-build-of-kiali)), enable the setting:
 
 1. Patch the `Kiali` resource:
 
