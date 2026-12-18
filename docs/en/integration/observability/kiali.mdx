@@ -2,15 +2,15 @@
 weight: 80
 ---
 
-# Alauda Build of Kiali
+# Alauda Service Mesh Console
 
-## Using Alauda Build of Kiali
+## Using Alauda Service Mesh Console
 
-The **Alauda Build of Kiali** provides observability and visualization capabilities for applications deployed within the service mesh. After adding an application to the mesh, the Alauda Build of Kiali can be used to inspect traffic flow and monitor mesh behavior.
+The **Alauda Service Mesh Console** provides observability and visualization capabilities for applications deployed within the service mesh. After adding an application to the mesh, the Alauda Service Mesh Console can be used to inspect traffic flow and monitor mesh behavior.
 
 ### About Kiali
 
-The Alauda Build of Kiali is derived from the open source [Kiali project](https://github.com/kiali/kiali) and serves as the management console for Alauda Service Mesh.
+The Alauda Service Mesh Console is derived from the open source [Kiali project](https://github.com/kiali/kiali) and serves as the management console for Alauda Service Mesh.
 
 It provides:
 
@@ -22,23 +22,23 @@ It provides:
 
 These capabilities enable users to diagnose service behavior, identify potential issues, and optimize mesh configuration from a unified interface.
 
-## Installing Alauda Build of Kiali
+## Installing Alauda Service Mesh Console
 
-The following steps show how to install Alauda Build of Kiali.
+The following steps show how to install Alauda Service Mesh Console.
 
 ### Installing via the web console
 
 **Prerequisites**
 
-- The Alauda Build of Kiali must be uploaded.
+- The Alauda Service Mesh Console must be uploaded.
 - You are logged in to the Alauda Container Platform web console as **cluster-admin**.
 
 **Procedure**
 
 1. In the Alauda Container Platform web console, navigate to **Administrator**.
 2. Select **Marketplace** > **OperatorHub**.
-3. Search for the Alauda Build of Kiali.
-4. Locate the Alauda Build of Kiali, and click to select it.
+3. Search for the Alauda Service Mesh Console.
+4. Locate the Alauda Service Mesh Console, and click to select it.
 5. Click **Install**.
 6. Click **Install** and **Confirm** to install the Operator.
 
@@ -50,7 +50,7 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
 
 **Prerequisites**
 
-- The Alauda Build of Kiali must be uploaded.
+- The Alauda Service Mesh Console must be uploaded.
 - An active ACP CLI (`kubectl`) session by a cluster administrator with the `cluster-admin` role.
 
 **Procedure**
@@ -194,7 +194,7 @@ kubectl -n kiali-operator get csv
 
 ```bash {name=install-kiali:check-csv-status-output}
 NAME                        DISPLAY                 VERSION     REPLACES   PHASE
-kiali-operator.v2.17.1-r1   Alauda Build of Kiali   2.17.1-r1              Succeeded
+kiali-operator.v2.17.1-r1   Alauda Service Mesh Console   2.17.1-r1              Succeeded
 ```
 
 **Fields**
@@ -207,13 +207,13 @@ kiali-operator.v2.17.1-r1   Alauda Build of Kiali   2.17.1-r1              Succe
 
 ## Configuring Monitoring with Kiali
 
-The following steps show how to integrate the Alauda Build of Kiali with monitoring.
+The following steps show how to integrate the Alauda Service Mesh Console with monitoring.
 
 **Prerequisites**
 
 - Alauda Service Mesh is installed.
 - Monitoring has been configured with Service Mesh. See [Configuring Monitoring with Service Mesh](./metrics-and-mesh.mdx).
-- Alauda Build of Kiali is installed.
+- Alauda Service Mesh Console is installed.
 
 **Procedure**
 
@@ -408,9 +408,9 @@ The following steps show how to integrate the Alauda Build of Kiali with monitor
   When the `Kiali` resource is ready, access the Kiali dashboard at `<platform-url>/clusters/<cluster>/kiali`.
 </Steps>
 
-## Integrating distributed tracing platform with Alauda Build of Kiali
+## Integrating distributed tracing platform with Alauda Service Mesh Console
 
-After integration with a distributed tracing platform, the Alauda Build of Kiali enables visualization of request traces directly in the Kiali console. These traces provide insight into inter-service communication within the service mesh and can help identify latency, failures, or bottlenecks in request paths.
+After integration with a distributed tracing platform, the Alauda Service Mesh Console enables visualization of request traces directly in the Kiali console. These traces provide insight into inter-service communication within the service mesh and can help identify latency, failures, or bottlenecks in request paths.
 
 This capability supports the analysis of request flow behavior, aiding in root cause identification and performance optimization across services in the mesh.
 
