@@ -4,7 +4,7 @@ weight: 30
 
 # Migrating to Jaeger v2
 
-This document describes how to migrate an existing Service Mesh distributed tracing stack — the legacy `Alauda Build of Jaeger` (Jaeger 1.60.0) plus `Alauda Build of OpenTelemetry` integration described in [Configuring distributed tracing platform with Service Mesh (Deprecated)](./config-with-service-mesh-deprecated.mdx) — to the current <ExternalSiteLink name="distributed-tracing" href="/" children="Alauda Distributed Tracing" /> integration based on `Jaeger v2` (2.16.0) plus `Alauda Build of OpenTelemetry v2`.
+This document describes how to migrate an existing Service Mesh distributed tracing stack — the legacy `Alauda Build of Jaeger` (Jaeger 1.60.0) plus `Alauda Build of OpenTelemetry` integration described in [Configuring distributed tracing platform with Service Mesh (Deprecated)](./config-with-service-mesh-deprecated.mdx) — to the current <ExternalSiteLink name="distributed-tracing" href="/" children="Alauda Container Platform Distributed Tracing" /> integration based on `Jaeger v2` (2.16.0) plus `Alauda Container Platform Application Observability`.
 
 After the migration:
 
@@ -44,13 +44,13 @@ The v1 and v2 `Alauda Build of OpenTelemetry` Operators share the same CRDs, so 
     - On the **Alauda build of OpenTelemetry** details page, click the **Uninstall** button in the upper right corner.
     - In the **Uninstall "opentelemetry-operator"?** window, click **Uninstall**.
 
-For background on why the v1 Operator must be removed before the v2 Operator is installed, and on the resulting outage characteristics, see <ExternalSiteLink name="distributed-tracing" href="/migrating/migrating-from-acp-tracing.html#migrate-alauda-build-of-opentelemetry-to-v2" children="Migrate Alauda Build of OpenTelemetry to v2" /> in the Alauda Distributed Tracing migration guide.
+For background on why the v1 Operator must be removed before the v2 Operator is installed, and on the resulting outage characteristics, see <ExternalSiteLink name="distributed-tracing" href="/migrating/migrating-from-acp-tracing.html#migrate-alauda-build-of-opentelemetry-to-v2" children="Migrate Alauda Build of OpenTelemetry to v2" /> in the Alauda Container Platform Distributed Tracing migration guide.
 
 ### Deploy the new distributed tracing stack
 
 Complete the **Prerequisites** section of [Configuring distributed tracing platform with Service Mesh](./config-with-service-mesh.mdx) to bring up the v2 stack:
 
-- Install the `Alauda Build of OpenTelemetry v2` Operator.
+- Install the `Alauda Container Platform Application Observability` Operator.
 - Deploy a new `Jaeger v2` instance (defaulted to the `jaeger-system` namespace).
 - Deploy the v2 OpenTelemetry Collector (defaulted to the `jaeger-system` namespace).
 
@@ -113,6 +113,6 @@ Pre-cutover traces are not migrated into the new Jaeger v2 backend; once the leg
     - On the **Alauda build of Jaeger** details page, click the **Uninstall** button in the upper right corner.
     - In the **Uninstall "jaeger-operator"?** window, click **Uninstall**.
 
-For optional follow-up tasks — cleaning up leftover legacy Elasticsearch indices that the deleted `jaeger-es-index-cleaner` no longer rotates — see <ExternalSiteLink name="distributed-tracing" href="/migrating/migrating-from-acp-tracing.html#disable-the-legacy-feature-switch-and-clean-up-legacy-indices" children="Disable the legacy feature switch and clean up legacy indices" /> in the Alauda Distributed Tracing migration guide.
+For optional follow-up tasks — cleaning up leftover legacy Elasticsearch indices that the deleted `jaeger-es-index-cleaner` no longer rotates — see <ExternalSiteLink name="distributed-tracing" href="/migrating/migrating-from-acp-tracing.html#disable-the-legacy-feature-switch-and-clean-up-legacy-indices" children="Disable the legacy feature switch and clean up legacy indices" /> in the Alauda Container Platform Distributed Tracing migration guide.
 
 </Steps>
