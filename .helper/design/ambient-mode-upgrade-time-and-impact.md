@@ -1,6 +1,6 @@
 # Ambient 模式服务网格升级时间与影响评估（mesh v2.1.1 → v2.1.2）
 
-> 适用场景：客户按照 `docs/en/installing/ambient-mode/` 文档部署了 ambient 模式服务网格（Alauda Service Mesh Operator 2.1.1），
+> 适用场景：客户按照 `docs/en/installing/ambient-mode/` 文档部署了 ambient 模式服务网格（Alauda Service Mesh v2 Operator 2.1.1），
 > 现计划按照 `docs/en/updating/update-ambient-mode/` 文档升级到 mesh v2.1.2。
 > 对应的 Istio 组件版本路径以升级文档示例为准：**v1.28.3 → v1.28.6**（patch 级升级，实际版本以 Release Notes 为准）。
 
@@ -10,7 +10,7 @@ Ambient 模式仅支持 `InPlace` 更新策略（ZTunnel 为集群级单例，�
 
 | 阶段 | 操作对象 | 操作方式 | 对应文档 |
 |------|----------|----------|----------|
-| 0 | Alauda Service Mesh Operator | OLM 升级请求 + 管理员审批，Operator Pod 滚动替换 | `updating/update-mesh/index.mdx`（Operator updates and channels） |
+| 0 | Alauda Service Mesh v2 Operator | OLM 升级请求 + 管理员审批，Operator Pod 滚动替换 | `updating/update-mesh/index.mdx`（Operator updates and channels） |
 | 1 | Istio 控制平面（istiod） | `kubectl patch istio default` 修改 `spec.version` | `update-ambient-mode/updating-ambient-components.mdx` |
 | 1a | Waypoint 代理（如有部署） | **无需操作**，istiod 在控制面升级后自动滚动 waypoint Deployment | `update-ambient-mode/updating-waypoint-proxies.mdx` |
 | 2 | Istio CNI（istio-cni-node DaemonSet） | `kubectl patch istiocni default`，DaemonSet 逐节点滚动 | 同上 + `update-mesh/istio-cni.mdx` |
