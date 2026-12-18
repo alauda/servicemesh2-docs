@@ -262,7 +262,7 @@
     "docs/en/installing/ambient-mode/installing-ambient-mode.mdx": {
       "sha256": "4f48865935fa6dd6854545fe7a3a8cb25b9e353f8efa2211f7513ee7d826429b",
       "size": 4692,
-      "description": "Installs Istio in ambient mode on Alauda Container Platform with Alauda Service Mesh Operator 2.1.1+ by creating `IstioCNI`, `Istio`, and `ZTunnel` custom resources, all with `profile: ambient`. Sets `reconcileIptablesOnStartup: true` on `IstioCNI` to repair drifted iptables rules, configures `pilot.trustedZtunnelNamespace` and `discoverySelectors` on `Istio`, requires the Multus CNI plugin and kube-ovn v4.1.5+, and uses `kubectl wait` to confirm each resource reaches the Ready condition.",
+      "description": "Installs Istio in ambient mode on Alauda Container Platform with Alauda Service Mesh v2 Operator 2.1.1+ by creating `IstioCNI`, `Istio`, and `ZTunnel` custom resources, all with `profile: ambient`. Sets `reconcileIptablesOnStartup: true` on `IstioCNI` to repair drifted iptables rules, configures `pilot.trustedZtunnelNamespace` and `discoverySelectors` on `Istio`, requires the Multus CNI plugin and kube-ovn v4.1.5+, and uses `kubectl wait` to confirm each resource reaches the Ready condition.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T09:39:26Z"
     },
