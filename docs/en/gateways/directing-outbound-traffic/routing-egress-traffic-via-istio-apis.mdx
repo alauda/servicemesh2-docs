@@ -54,7 +54,7 @@ Use this approach for sidecar-based deployments. In ambient mode, configure egre
     
     </Directive>
 
-3.  Deploy the `curl` application by running this command:
+3.  Deploy the `curl` client by running this command:
 
     ```shell {name=istio-egress:deploy-curl}
     kubectl apply -n curl -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/curl/curl.yaml
@@ -140,7 +140,7 @@ Use this approach for sidecar-based deployments. In ambient mode, configure egre
     kubectl apply -f http-egress-gw.yaml
     ```
 
-10. Create a YAML file with the name `http-egress-vs.yaml` to configure a `VirtualService` that will manage traffic flow from application sidecars, through the egress gateway, and to the external host.
+10. Create a YAML file with the name `http-egress-vs.yaml` to configure a `VirtualService` that routes traffic from workload sidecars through the egress gateway to the external host.
 
     **Example configuration**
 

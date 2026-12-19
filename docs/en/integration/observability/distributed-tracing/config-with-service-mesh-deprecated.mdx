@@ -1,5 +1,10 @@
 ---
 weight: 20
+i18n:
+  additionalPrompts: |
+    In Chinese, translate “instrumentation” as “插桩” and “instrument workloads” as “为工作负载插桩”.
+    For Chinese ACP navigation, keep **Administrator** and **OperatorHub** in English. Translate the **Marketplace** menu as **应用市场管理**.
+    In Chinese, translate the console label “Uninstall” as “卸载”.
 ---
 
 # Configuring distributed tracing platform with Service Mesh (Deprecated)
@@ -16,13 +21,13 @@ Alauda Service Mesh supports distributed tracing through integration with the fo
 
 - **Alauda Build of Jaeger**: A customized distribution based on the open source [Jaeger](https://www.jaegertracing.io/) project. It provides end-to-end visibility into requests across complex distributed systems.
 
-- **Alauda Build of OpenTelemetry**: Based on the [OpenTelemetry](https://opentelemetry.io/) project, this component simplifies telemetry data collection across metrics, logs, and traces by managing the OpenTelemetry Collector and workload instrumentation.
+- **Alauda Build of OpenTelemetry**: Based on the [OpenTelemetry](https://opentelemetry.io/) project, this component simplifies telemetry data collection across metrics, logs, and traces by managing the OpenTelemetry Collector and adding instrumentation to workloads.
 
 The [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) acts as an intermediary for telemetry signals. It supports multiple data formats and provides a standardized pipeline for processing and exporting telemetry to backends such as Jaeger.
 
 ## Configuring distributed tracing data collection with Service Mesh
 
-You can integrate Alauda Service Mesh with OpenTelemetry to instrument, generate, collect, and export OpenTelemetry traces, metrics, and logs to analyze and understand your software's performance and behavior.
+You can use OpenTelemetry to instrument workloads in Alauda Service Mesh. Collect and export the resulting traces, metrics, and logs to analyze software performance and behavior.
 
 **Prerequisites**
 

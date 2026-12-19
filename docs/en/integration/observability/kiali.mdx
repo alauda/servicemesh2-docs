@@ -1,5 +1,10 @@
 ---
 weight: 80
+i18n:
+  additionalPrompts: |
+    For Chinese ACP navigation, keep **Administrator** and **OperatorHub** in English. Translate the **Marketplace** menu as **应用市场管理**.
+    In Chinese, translate the console label “Confirm” as “确定”.
+    In Chinese, translate the console label “Platform Access Address” as “平台访问地址”.
 ---
 
 # Alauda Service Mesh Console
@@ -373,10 +378,10 @@ The following steps show how to integrate the Alauda Service Mesh Console with m
   ```
 
   <Callouts>
-    1. `web_port` (string) is the port for accessing the Kiali dashboard.
-    2. `web_root` is the path under the Platform Access Address for accessing the Kiali dashboard.
-    3. `web_fqdn` is the public domain name for accessing the Kiali dashboard (the domain part of the Platform Access Address). Kiali derives it from request headers by default; set it only if the derived OIDC `redirect_uri` is incorrect and login fails.
-    4. `web_schema` is the public URL scheme for accessing the Kiali dashboard, also derived from request headers by default; set it together with `web_fqdn`.
+    1. `web_port` (string) is the port for accessing the Kiali console.
+    2. `web_root` is the path under the Platform Access Address for accessing the Kiali console.
+    3. `web_fqdn` is the public domain name for accessing the Kiali console (the domain part of the Platform Access Address). Kiali derives it from request headers by default; set it only if the derived OIDC `redirect_uri` is incorrect and login fails.
+    4. `web_schema` is the public URL scheme for accessing the Kiali console, also derived from request headers by default; set it together with `web_fqdn`.
     5. `api_proxy` points to **erebus** to map ACP user tokens to Kubernetes tokens.
     6. `api_proxy_ca_data` is the base64‑encoded CA certificate used by **erebus**.
     7. `issuer_uri` is the OIDC issuer URL for **dex**.
@@ -417,7 +422,7 @@ The following steps show how to integrate the Alauda Service Mesh Console with m
 
   ### Access the Kiali console:
 
-  When the `Kiali` resource is ready, access the Kiali dashboard at `<platform-url>/clusters/<cluster>/kiali`.
+  When the `Kiali` resource is ready, access the Kiali console at `<platform-url>/clusters/<cluster>/kiali`.
 </Steps>
 
 ## Integrating distributed tracing platform with Alauda Service Mesh Console \{#integrating-distributed-tracing-platform-with-alauda-build-of-kiali}
