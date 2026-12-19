@@ -1,5 +1,10 @@
 ---
 weight: 10
+i18n:
+  additionalPrompts: |
+    For Chinese ACP navigation, keep **Administrator** and **OperatorHub** in English. Translate the **Marketplace** menu as **应用市场管理**.
+    In Chinese, translate the console label “Channel” as “频道”.
+    In Chinese, translate the console label “Confirm” as “确定”.
 ---
 
 # Installing Alauda Service Mesh
@@ -50,7 +55,7 @@ If the update strategy of the `Istio` resource is set to `RevisionBased`, the Op
 4. Locate the Alauda Service Mesh v2, and click to select it.
 5. Click **Install**.
 6. On the **Install Alauda Service Mesh v2** dialogue, perform the following steps:
-   1. Select an **Channel**
+   1. Select a **Channel**.
       - Choose the **stable** channel to install the latest stable version of the Alauda Service Mesh v2 Operator. It is the default channel for installing the Operator.
       - To install a specific version of the Alauda Service Mesh v2 Operator, choose the corresponding `stable-<version>` channel. For example, to install the Alauda Service Mesh v2 Operator version 2.0.x, use the **stable-2.0** channel.
 7. Click **Install** and **Confirm** to install the Operator.

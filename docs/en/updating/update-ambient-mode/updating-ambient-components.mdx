@@ -162,7 +162,7 @@ This section exists so that you can walk through the update process from a known
 - Istio is deployed in ambient mode. In this example, the `Istio`, `IstioCNI`, and `ZTunnel` resources are all named `default`.
 - The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.31 supports Kubernetes 1.32 to 1.37, and Istio 1.30 supports Kubernetes 1.32 to 1.36, so a cluster on a Kubernetes version that Istio 1.30 supports can be updated to Istio 1.31 without a Kubernetes upgrade.
 - You have installed `istioctl` on your local machine.
-- Application workloads are enrolled in the ambient mesh. In this example, the Bookinfo application runs in the `bookinfo` namespace; see [Deploying the Bookinfo application in ambient mode](../../installing/ambient-mode/deploying-ambient-bookinfo.mdx).
+- Workloads are enrolled in the ambient mesh. In this example, the Bookinfo application runs in the `bookinfo` namespace; see [Deploying the Bookinfo application in ambient mode](../../installing/ambient-mode/deploying-ambient-bookinfo.mdx).
 
 ### Updating the Istio control plane
 

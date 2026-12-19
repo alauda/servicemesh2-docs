@@ -159,7 +159,7 @@ You can use the following section to understand the update process. You can skip
 
 ## Updating Istio control plane with RevisionBased strategy and IstioRevisionTag
 
-With the `RevisionBased` update strategy for Istio, an `IstioRevisionTag` resource can be used to tag a specific `IstioRevision`. This allows you to attach workloads to that revision without needing to modify the `istio.io/rev` label on namespaces or pods.
+With the `RevisionBased` update strategy, an `IstioRevisionTag` resource defines a stable alias for a control plane revision. Use the alias as the value of the `istio.io/rev` label on namespaces or pods. When the alias points to a new revision, you can restart the workloads without changing their labels.
 
 ### Prerequisites
 

@@ -1,5 +1,8 @@
 ---
 weight: 20
+i18n:
+  additionalPrompts: |
+    In Chinese, preserve `LoadBalancer` exactly as written. It is a literal value of `spec.type` in the Kubernetes API.
 ---
 
 # Directing Traffic into the Mesh
@@ -13,7 +16,7 @@ Alauda Service Mesh provides two approaches for routing ingress traffic to servi
 For the purpose of this document, which shows how to use a gateway to control ingress traffic into your “Kubernetes cluster”, you can start the internal service with or without sidecar injection enabled (i.e., the internal service can be either inside or outside of the Istio mesh).
 :::
 
-You can make gateway proxies accessible to traffic from outside a cluster by utilizing a `Service` of type `LoadBalancer`.
+To expose a gateway to traffic from outside the cluster, set `spec.type` to `LoadBalancer` in the gateway's `Service` resource.
 
 ## Reference
 

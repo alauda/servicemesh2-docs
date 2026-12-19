@@ -151,7 +151,7 @@ Use this approach for sidecar-based deployments where you already use Istio `Gat
     CURL_POD=$(kubectl get pods -n curl -l app=curl -o jsonpath='{.items[*].metadata.name}')
     ```
 
-4. From the `curl` client, send a request to the `/headers` endpoint of the `httpbin` application via the ingress gateway `Service`. Set the `Host` header to `httpbin.example.com` to align with the host specified in the Istio `Gateway` and `VirtualService`. Execute the following `curl` command:
+4. From the `curl` client, send a request to the `/headers` endpoint of `httpbin` via the ingress gateway `Service`. Set the `Host` header to `httpbin.example.com` to align with the host specified in the Istio `Gateway` and `VirtualService`. Execute the following `curl` command:
 
     ```shell {name=istio-gw:test-headers}
     kubectl exec $CURL_POD -n curl -- \
