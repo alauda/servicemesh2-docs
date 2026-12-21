@@ -35,7 +35,7 @@ The following procedure applies to both ingress and egress gateway deployments.
    In this approach, the gateway acts as a dedicated gateway for the application in that namespace.
    :::
 
-2. Create a YAML file named `secret-reader.yaml` that defines the service account, role, and role binding for the gateway deployment. These settings enable the gateway to read the secrets, which is required for obtaining TLS credentials.
+2. Create a YAML file named `secret-reader.yaml` that defines the service account, role, and role binding for the gateway deployment. These permissions let the gateway read TLS credentials from Kubernetes `Secret` objects.
 
    ```yaml title="secret-reader.yaml" {name=install-gateway-injection:secret-reader-yaml}
    apiVersion: v1

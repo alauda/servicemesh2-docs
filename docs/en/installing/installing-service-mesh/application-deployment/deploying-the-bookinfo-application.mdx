@@ -1,5 +1,8 @@
 ---
 weight: 30
+i18n:
+  additionalPrompts: |
+    In Chinese, translate “application” and “applications” as “应用” throughout, including headings. This page covers generic Kubernetes workloads. The ACP term “原生应用” does not apply.
 ---
 
 # Deploying the Bookinfo Application
@@ -195,10 +198,10 @@ The gateway injection technique leverages the same mechanism as Istio sidecar in
     ```
 
     <Callouts>
-      1. In this example, the maximum replica count is set to `5` and the minimum to `2`. A new replica is created when CPU utilization hits 80%.
+      1. The Horizontal Pod Autoscaler scales the ingress gateway between `2` and `5` pods to maintain an average CPU utilization of 80%.
     </Callouts>
 
-4.  *Optional* : Define the minimum number of pods that should be running on the node.
+4.  *Optional* : Set the minimum number of gateway pods that must remain available during voluntary disruptions.
 
     **Example configuration**
 
@@ -219,7 +222,7 @@ The gateway injection technique leverages the same mechanism as Istio sidecar in
     ```
 
     <Callouts>
-      1. This example configuration makes sure at least one replica is running if a pod is restarted on a different node.
+      1. With `minAvailable: 1`, Kubernetes allows an eviction only if at least one healthy gateway pod will remain available.
     </Callouts>
 
 #### Verification

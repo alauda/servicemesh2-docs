@@ -1,16 +1,19 @@
 ---
 weight: 30
+i18n:
+  additionalPrompts: |
+    In Chinese, translate “application” and “applications” as “应用” throughout, including headings. This page covers generic Kubernetes workloads. The ACP term “原生应用” does not apply.
 ---
 
 # Distributed Tracing and Service Mesh
 
 ## Building applications to support trace context propagation
 
-Although Istio proxies can automatically send spans, extra information is needed to join those spans into a single trace. Applications must propagate this information in HTTP headers, so that when proxies send spans, the backend can join them together into a single trace.
+Istio proxies can send spans automatically. To combine these spans into a single trace, the tracing backend needs the trace context that services propagate in HTTP headers.
 
-To do this, each application must collect headers from each incoming request and forward the headers to all outgoing requests triggered by that incoming request. The choice of headers to forward depends on the configured trace backend. The following is a summary:
+Each service must copy the trace context headers from an incoming request to every outgoing request it triggers. The required headers depend on the tracing backend.
 
-All applications should forward the following headers:
+All services should forward these headers:
 
 - `x-request-id`: an Envoy-specific header that is used to consistently sample logs and traces.
 - `traceparent` and `tracestate`: [W3C standard headers](https://www.w3.org/TR/trace-context/)

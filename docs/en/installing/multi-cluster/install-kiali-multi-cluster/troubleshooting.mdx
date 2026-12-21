@@ -1,5 +1,8 @@
 ---
 weight: 40
+i18n:
+  additionalPrompts: |
+    Keep `Secret` in English in Chinese translations. It names a Kubernetes resource.
 ---
 
 # Troubleshooting
@@ -16,9 +19,9 @@ INF Error fetching Namespaces for cluster [cluster2]: Unauthorized
 WRN Error checking Istio API configuration: the server has asked for the client to provide credentials
 ```
 
-The remote cluster secret addresses the cluster API server directly, so the service account token of Kiali works but the platform token of the logged-in user is rejected. Change the `server` field of the `kubeconfig` in the secret to the platform endpoint, `<platform-url>/kubernetes/<cluster-name>`, together with the matching certificate authority, and trigger a reconciliation. See [step 4](./install-kiali-in-multi-cluster-mesh.mdx#obtain-remote-credentials) of the installation procedure.
+The `kubeconfig` in the remote cluster `Secret` points directly to the cluster API server. The API server accepts the Kiali service account token but rejects the logged-in user's platform token. In that `kubeconfig`, set `server` to the platform endpoint `<platform-url>/kubernetes/<cluster-name>` and configure the matching certificate authority. Then trigger a reconciliation. See [step 4](./install-kiali-in-multi-cluster-mesh.mdx#obtain-remote-credentials) of the installation procedure.
 
-## Generating the remote cluster secret never completes \{#secret-generation-hangs}
+## Generating the remote cluster `Secret` never completes \{#secret-generation-hangs}
 
 The script repeats the following message and then fails:
 
@@ -27,17 +30,17 @@ INFO: Waiting for the remote cluster SA secret token to be created...
 ERROR: There is no token assigned yet to the remote cluster SA secret [kiali-service-account] found in remote cluster namespace [istio-system].
 ```
 
-The long-lived service account token secret is missing on the remote cluster. Complete [step 3](./install-kiali-in-multi-cluster-mesh.mdx#create-the-service-account-token) of the installation procedure, then run the script again.
+The remote cluster is missing the `Secret` that stores the long-lived service account token. Complete [step 3](./install-kiali-in-multi-cluster-mesh.mdx#create-the-service-account-token) of the installation procedure, then run the script again.
 
 ## The Kiali server pod stays in `ContainerCreating` after a cluster was removed \{#pod-stuck-after-removal}
 
-The pod events report a missing secret:
+The pod events report a missing `Secret`:
 
 ```text
 MountVolume.SetUp failed for volume "cluster2" : secret "kiali-remote-cluster-secret-cluster2" not found
 ```
 
-The deployment still mounts the remote cluster secret that was deleted, and reconciliation does not drop that volume. Recreate the deployment as described in [step 4 of Removing a cluster from Kiali](./install-kiali-in-multi-cluster-mesh.mdx#removing-a-cluster-from-kiali).
+The deployment still references the deleted remote cluster `Secret`. Reconciliation leaves the volume in place. Recreate the deployment as described in [step 4 of Removing a cluster from Kiali](./install-kiali-in-multi-cluster-mesh.mdx#removing-a-cluster-from-kiali).
 
 ## Graphs are empty although the clusters are accessible \{#empty-graphs}
 
