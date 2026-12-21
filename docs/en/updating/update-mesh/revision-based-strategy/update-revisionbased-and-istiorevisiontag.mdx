@@ -134,7 +134,7 @@ You can use the following section to understand the update process. You can skip
    default   Healthy   True     default-v1-30-4   3m36s
    ```
 
-   The `IN USE` field shows `True` because both active workloads and the `bookinfo` namespace now reference the tag.
+   The `IN USE` field shows `True` because the `bookinfo` namespace and its running workloads use the `default` revision alias defined by `IstioRevisionTag`.
 
 8. Confirm that the proxy version matches the control plane version by running the following command:
 
