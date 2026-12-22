@@ -20,13 +20,13 @@ The Jaeger v2 instance and the OpenTelemetry Collector are not service-mesh-spec
 
 **Prerequisites**
 
-- On each target cluster, follow the Distributed Tracing v2.2 installation guide for <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html" children="Elasticsearch" /> or <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-opensearch.html" children="OpenSearch" />. Complete these steps before configuring the mesh:
+- On each target cluster, follow the Distributed Tracing v2.2 installation guide for <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-opensearch.html" children="OpenSearch" /> or <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html" children="Elasticsearch" />. Complete these steps before configuring the mesh:
   1. Install the **Alauda Container Platform Distributed Tracing** Operator in the `distributed-tracing-operator` namespace. It provides the component image manifest and the trace query role.
   2. Grant the **Alauda Container Platform Application Observability** Operator permission to create RBAC resources for the Collector, then install version 2.2 of that Operator.
   3. Create both `OpenTelemetryCollector` resources in `jaeger-system`. The `jaeger` instance stores and serves traces, and the `otel` instance forwards spans from the mesh to Jaeger.
 
   :::info
-  The `JAEGER_ES_INDEX_PREFIX` variable referenced in the install procedure controls the prefix of the Elasticsearch or OpenSearch indices that store trace data. The default value, `acp-${CLUSTER_NAME}`, works for a single-cluster deployment. For a service mesh deployment, choose the prefix according to the topology of the mesh:
+  The `JAEGER_ES_INDEX_PREFIX` variable referenced in the install procedure controls the prefix of the OpenSearch or Elasticsearch indices that store trace data. The default value, `acp-${CLUSTER_NAME}`, works for a single-cluster deployment. For a service mesh deployment, choose the prefix according to the topology of the mesh:
 
   - For a single-cluster service mesh, we recommend ending the prefix with the cluster name, for example `acp-cluster-1`.
   - For a multi-cluster service mesh, traces from all clusters must be stored in the same index family; we recommend ending the prefix with the meshID, for example `acp-mesh-1`. Use the same `JAEGER_ES_INDEX_PREFIX` when running the install procedure on every cluster in the mesh so that the Jaeger UI can correlate spans across clusters.
