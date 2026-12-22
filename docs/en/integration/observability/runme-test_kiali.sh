@@ -34,42 +34,15 @@ _kiali_configure_tracing() {
         return 1
     }
 
-    # 步骤 10: 改写 YAML
-    #   - disable_version_check: true -> false（启用 external_url 后允许版本探测）
-    #   - 将注释行 `# external_url: "<platform-url>/clusters/<cluster-name>/jaeger"`
-    #     替换为实际可用的 `external_url: "${PLATFORM_URL}${JAEGER_BASEPATH}"` 值
-    # 使用 "sed > tmp && mv" 模式替代 `sed -i`，兼容 GNU sed (Linux) 与 BSD sed (macOS)：
-    # 后者 -i 必须显式带备份扩展名参数，与 GNU 不一致；改用 POSIX 重定向写法可在两端通用。
-    log_info "步骤 10: 改写 disable_version_check / external_url"
-    if ! sed \
-            -e 's/disable_version_check: true/disable_version_check: false/' \
-            -e "s|# external_url: \"<platform-url>/clusters/<cluster-name>/jaeger\"|external_url: \"${external_url}\"|" \
+    # external_url 仅用于浏览器跳转，gRPC 端口不提供 HTTP 版本探测。
+    log_info "步骤 10: 设置 Jaeger UI 地址"
+    if ! sed "s|# external_url: \"<platform-url>/clusters/<cluster-name>/jaeger\"|external_url: \"${external_url}\"|" \
             /tmp/kiali_cr.yaml > /tmp/kiali_cr.yaml.new; then
         rm -f /tmp/kiali_cr.yaml.new
-        log_error "改写 disable_version_check / external_url 失败"
+        log_error "设置 external_url 失败"
         return 1
     fi
     mv /tmp/kiali_cr.yaml.new /tmp/kiali_cr.yaml
-
-    # 校验 sed 改写结果
-    if ! grep -q "disable_version_check: false" /tmp/kiali_cr.yaml; then
-        log_error "disable_version_check 未改写为 false"
-        cat /tmp/kiali_cr.yaml
-        return 1
-    fi
-    if ! grep -qE "^[[:space:]]*external_url:" /tmp/kiali_cr.yaml; then
-        log_error "external_url 注释未被放开"
-        cat /tmp/kiali_cr.yaml
-        return 1
-    fi
-    # 校验 use_waypoint_name: false（Istio 1.31 起 waypoint 按目标服务 FQDN 上报 span，
-    # Kiali 按服务名查询；为 true 时会去查 waypoint.<ns>，ambient 调用链为空）
-    if ! grep -q "use_waypoint_name: false" /tmp/kiali_cr.yaml; then
-        log_error "use_waypoint_name: false 未包含在 tracing 配置模板中"
-        cat /tmp/kiali_cr.yaml
-        return 1
-    fi
-    log_success "kiali_cr.yaml 改写完成"
 
     # 步骤 11: 在 /tmp 下应用 patch（命令使用 `cat kiali_cr.yaml` 相对路径）
     log_info "步骤 11: 应用 Kiali 调用链集成 patch"
@@ -88,9 +61,21 @@ _kiali_configure_tracing() {
         return 1
     fi
 
+    # 校验实际生效的 CR，避免只匹配到模板中的注释。
+    if ! kubectl -n istio-system get kiali kiali -o json | jq -e --arg url "$external_url" '
+        .spec.external_services.tracing |
+        .enabled == true and .provider == "jaeger" and .use_grpc == true and
+        .internal_url == "http://jaeger-collector.jaeger-system:16685" and
+        .disable_version_check == true and .use_waypoint_name == false and
+        .external_url == $url' >/dev/null; then
+        log_error "Kiali CR 调用链配置不符合预期，请检查 gRPC 16685、版本检查、waypoint 和 UI 地址"
+        return 1
+    fi
+
     log_info "等待 Kiali CR 就绪"
     kubectl -nistio-system wait --for=condition=Successful kiali/kiali --timeout=3m || {
-        log_warn "等待 Kiali CR 就绪超时，继续执行..."
+        log_error "等待 Kiali CR 就绪超时"
+        return 1
     }
     log_info "等待 Kiali Deployment 就绪"
     _wait_for_deployment istio-system kiali || {

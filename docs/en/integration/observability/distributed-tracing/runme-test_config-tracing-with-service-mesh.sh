@@ -89,7 +89,24 @@ test_config_tracing_with_service_mesh() {
         log_error "Telemetry patch 输出未包含 'patched': $output"
         return 1
     fi
+    if ! kubectl get istio default -o json | jq -e '
+        .spec.values.meshConfig | .enableTracing == true and
+        any(.extensionProviders[]; .name == "otel" and .opentelemetry.port == 4317 and
+            .opentelemetry.service == "otel-collector.jaeger-system.svc.cluster.local")' >/dev/null ||
+       ! kubectl -n istio-system get telemetry asm-default -o json | jq -e '
+        any(.spec.tracing[]; .randomSamplingPercentage == 100 and any(.providers[]; .name == "otel"))' >/dev/null; then
+        log_error "Istio 或 Telemetry 的 otel 上报配置不符合预期"
+        return 1
+    fi
     log_success "Telemetry otel provider 已配置"
+
+    # 没有安装调用链平台的场景只需校验配置。
+    if [ "${TRACING_VERIFY_TRACE_QUERY:-false}" = true ] &&
+       kubectl -n jaeger-system get svc jaeger-collector >/dev/null 2>&1; then
+        source "$FRAMEWORK_ROOT/projects/mesh/kiali-monitoring.sh"
+        source "$FRAMEWORK_ROOT/projects/tracing/trace-query.sh"
+        verify_mesh_trace_query || return 1
+    fi
 
     log_success "=========================================="
     log_success "网格调用链集成配置测试完成，所有验证通过！"
