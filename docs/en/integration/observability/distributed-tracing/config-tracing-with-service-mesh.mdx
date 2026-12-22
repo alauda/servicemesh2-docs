@@ -20,16 +20,17 @@ The Jaeger v2 instance and the OpenTelemetry Collector are not service-mesh-spec
 
 **Prerequisites**
 
-- The **Alauda Container Platform Distributed Tracing** (previously **Alauda Build of Jaeger v2**) Cluster Plugin is installed on the target cluster. See <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html#installing-the-alauda-container-platform-distributed-tracing-cluster-plugin" children="Installing the Alauda Container Platform Distributed Tracing Cluster Plugin" />. The plugin publishes the container images of the tracing components to the registry of the platform and records their addresses in the `jaeger-cluster-plugin-manifest` ConfigMap in `cpaas-system`, which the steps below read.
-- The **Alauda Container Platform Application Observability** (previously **Alauda Build of OpenTelemetry v2**) Operator is installed. See <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html#installing-the-alauda-container-platform-application-observability-operator" children="Installing the Alauda Container Platform Application Observability Operator" />.
-- A Jaeger v2 instance is deployed. See <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html#deploying-jaeger" children="Deploying Jaeger with Elasticsearch" /> or <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-opensearch.html#deploying-jaeger" children="Deploying Jaeger with OpenSearch" />.
+- On each target cluster, follow the Distributed Tracing v2.2 installation guide for <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-opensearch.html" children="OpenSearch" /> or <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html" children="Elasticsearch" />. Complete these steps before configuring the mesh:
+  1. Install the **Alauda Container Platform Distributed Tracing** Operator in the `distributed-tracing-operator` namespace. It provides the component image manifest and the trace query role.
+  2. Grant the **Alauda Container Platform Application Observability** Operator permission to create RBAC resources for the Collector, then install version 2.2 of that Operator.
+  3. Create both `OpenTelemetryCollector` resources in `jaeger-system`. The `jaeger` instance stores and serves traces, and the `otel` instance forwards spans from the mesh to Jaeger.
+
   :::info
-  The `JAEGER_ES_INDEX_PREFIX` variable referenced in the install procedure controls the prefix of the Elasticsearch indices that store trace data. The default value, `acp-${CLUSTER_NAME}`, works for a single-cluster deployment. For a service mesh deployment, choose the prefix according to the topology of the mesh:
+  The `JAEGER_ES_INDEX_PREFIX` variable referenced in the install procedure controls the prefix of the OpenSearch or Elasticsearch indices that store trace data. The default value, `acp-${CLUSTER_NAME}`, works for a single-cluster deployment. For a service mesh deployment, choose the prefix according to the topology of the mesh:
 
   - For a single-cluster service mesh, we recommend ending the prefix with the cluster name, for example `acp-cluster-1`.
   - For a multi-cluster service mesh, traces from all clusters must be stored in the same index family; we recommend ending the prefix with the meshID, for example `acp-mesh-1`. Use the same `JAEGER_ES_INDEX_PREFIX` when running the install procedure on every cluster in the mesh so that the Jaeger UI can correlate spans across clusters.
   :::
-- An OpenTelemetry Collector is deployed. See <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html#deploying-the-opentelemetry-collector" children="Deploying the OpenTelemetry Collector" />.
 - An Istio instance is created.
 - An Istio CNI instance is created.
 
@@ -81,7 +82,7 @@ The Jaeger v2 instance and the OpenTelemetry Collector are not service-mesh-spec
   ```
 
   <Callouts>
-    1. The `service` field is the FQDN of the OpenTelemetry Collector Service. The default value targets the Collector deployed in the `jaeger-system` namespace as described in <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html#deploying-the-opentelemetry-collector" children="Deploying the OpenTelemetry Collector" />. Replace it with the actual Collector address if you deployed the Collector in a different namespace or with a different instance name.
+    1. The `service` field is the FQDN of the OpenTelemetry Collector Service. The example uses the default `otel` instance in `jaeger-system`. Replace it with the actual Collector address if you deployed the Collector in a different namespace or with a different instance name.
     2. Makes every proxy export its spans to the Collector of its own cluster. The setting changes nothing in a single-cluster mesh, and keeps traces complete once the mesh spans several clusters. Use the same host as the `service` field above.
   </Callouts>
 
@@ -188,4 +189,4 @@ Before removing the underlying components, detach the mesh from the OpenTelemetr
 
 Skip this step if other workloads in the cluster still rely on the OpenTelemetry Collector or the Jaeger v2 instance.
 
-For instructions on deleting the OpenTelemetry Collector instance, the Jaeger v2 instance, and (optionally) the **Alauda Container Platform Application Observability** (previously **Alauda Build of OpenTelemetry v2**) Operator, see <ExternalSiteLink name="distributed-tracing" href="/uninstalling/uninstalling-distributed-tracing.html" children="Uninstalling Alauda Container Platform Distributed Tracing" />.
+Delete the `otel` and `jaeger` resources, then delete the dedicated Jaeger namespace. If no other workloads need them, revoke the RBAC permissions granted during installation and uninstall the Application Observability Operator and the Distributed Tracing Operator. See <ExternalSiteLink name="distributed-tracing" href="/uninstalling/uninstalling-distributed-tracing.html" children="Uninstalling Alauda Container Platform Distributed Tracing" />.

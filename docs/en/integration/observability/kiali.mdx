@@ -435,7 +435,7 @@ This capability supports the analysis of request flow behavior, aiding in root c
 **Prerequisites**
 
 - Alauda Service Mesh is installed.
-- Distributed tracing platform such as Alauda Build of Jaeger is installed and successfully configured.
+- [Alauda Container Platform Distributed Tracing](./distributed-tracing/config-tracing-with-service-mesh.mdx) is installed and configured for the mesh.
 
 **Procedure**
 
@@ -454,8 +454,8 @@ This capability supports the analysis of request flow behavior, aiding in root c
          provider: jaeger  # [!code callout]
          use_grpc: true
          use_waypoint_name: false  # [!code callout]
-         internal_url: "http://jaeger-collector.jaeger-system:16685/jaeger"  # [!code callout]
-         # When external_url is not defined, disable_version_check should be set to true
+         internal_url: "http://jaeger-collector.jaeger-system:16685"  # [!code callout]
+         # Keep version checks disabled for the gRPC endpoint.
          disable_version_check: true
          # (Optional) Public facing URL of Jaeger [!code callout]
          # external_url: "<platform-url>/clusters/<cluster-name>/jaeger"
@@ -466,7 +466,7 @@ This capability supports the analysis of request flow behavior, aiding in root c
      2. Specifies whether tracing is enabled.
      3. Specifies the tracing provider (`jaeger` or `tempo`).
      4. Specifies whether Kiali looks up the traces of ambient-mode workloads by the waypoint name. Keep `false` for Istio 1.31 or later, where waypoint proxies report spans under the destination service's fully qualified hostname (for example `productpage.bookinfo.svc.cluster.local`). Set it to `true` only for ambient mode with Istio 1.30, where waypoint proxies report every span under the waypoint's own service name (for example `waypoint.bookinfo`). The setting has no effect on sidecar-mode workloads.
-     5. Specifies the internal URL for the Jaeger or Tempo API.
+     5. Kiali queries Jaeger directly over gRPC on port `16685`. Keep `use_grpc: true` because Jaeger 2.23.0 no longer supports the legacy HTTP search endpoints used by Kiali.
      6. The `external_url` that the Kiali UI uses when displaying Tracing UI links to the user. This URL must be accessible to clients external to the cluster (e.g. a browser) in order to generate valid links.
    </Callouts>
 
