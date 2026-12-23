@@ -4,7 +4,7 @@
 #       → 按 updating-ambient-components 文档部署 v1.30.4 的 ambient 网格 + bookinfo
 #       → 批准 Operator 升级到新版
 #       → 校验三组件未被自动升级（仍 v1.30.4 且恢复 Healthy）、工作负载与连通性正常
-#       → 按文档 控制面 → IstioCNI → ZTunnel 升到 v1.31.5 并再次校验
+#       → 按文档 控制面 → IstioCNI → ZTunnel 升到 v1.31.6 并再次校验
 # 清理：update-ambient:cleanup；Operator 不是新版时卸载干净
 
 set -e

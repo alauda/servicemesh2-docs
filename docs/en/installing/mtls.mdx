@@ -34,6 +34,8 @@ By default, `PeerAuthentication` is set to `PERMISSIVE` mode, allowing sidecars 
 
 In ambient mode, the ZTunnel proxy on each node provides mTLS for the workloads that run on that node. Application pods do not run sidecar proxies, and you do not need to change the applications.
 
+In a `PeerAuthentication` or `AuthorizationPolicy` that selects workloads, `selector: {}` applies to the entire namespace, just like an omitted selector. In the mesh root namespace, it applies to the entire mesh. If a workload inherits `STRICT` mode and you set `portLevelMtls` to `PERMISSIVE` for one port, all other ports still require mTLS unless explicitly overridden.
+
 - **Automatic encryption**
   Traffic between workloads in the ambient data plane is always encrypted. ZTunnel carries this traffic over HBONE, an mTLS tunnel between ZTunnel proxies, and identifies each workload by its service account.
 

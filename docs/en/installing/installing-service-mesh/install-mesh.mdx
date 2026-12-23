@@ -97,8 +97,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     
     ```bash {name=install-mesh:check-packagemanifest-versions-output}
     CHANNEL     NAME                               VERSION
-    stable      servicemesh-operator2.v2.3.0-rc.1  2.3.0-rc.1
-    stable-2.3  servicemesh-operator2.v2.3.0-rc.1  2.3.0-rc.1
+    stable      servicemesh-operator2.v2.3.0-rc.5  2.3.0-rc.5
+    stable-2.3  servicemesh-operator2.v2.3.0-rc.5  2.3.0-rc.5
     ```
 
     **Fields**:
@@ -106,6 +106,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     * **CHANNEL**: Operator channel name
     * **NAME**: CSV resource name
     * **VERSION**: Operator version
+
+    This example uses `servicemesh-operator2.v2.3.0-rc.5`, which includes Istio `v1.31.6`. Before creating the Subscription, verify that the selected channel lists the CSV you specify in `spec.startingCSV`. If it is missing, upload the corresponding Operator package first.
 
 2. Confirm catalogSource
 
@@ -146,7 +148,7 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
       name: servicemesh-operator2
       source: platform
       sourceNamespace: cpaas-system
-      startingCSV: servicemesh-operator2.v2.3.0-rc.1
+      startingCSV: servicemesh-operator2.v2.3.0-rc.5
     EOF
     ```
     
@@ -191,7 +193,7 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     
     ```bash {name=install-mesh:get-installplan-output}
     NAME            CSV                                 APPROVAL   APPROVED
-    install-rlgnp   servicemesh-operator2.v2.3.0-rc.1   Manual     false
+    install-rlgnp   servicemesh-operator2.v2.3.0-rc.5   Manual     false
     ```
     
     **Approve manually**
@@ -221,7 +223,7 @@ kubectl -n sail-operator get csv
 
 ```bash {name=install-mesh:check-csv-status-output}
 NAME                                DISPLAY                  VERSION      REPLACES   PHASE
-servicemesh-operator2.v2.3.0-rc.1   Alauda Service Mesh v2   2.3.0-rc.1              Succeeded
+servicemesh-operator2.v2.3.0-rc.5   Alauda Service Mesh v2   2.3.0-rc.5              Succeeded
 ```
 
 **Fields**
@@ -318,7 +320,7 @@ Wait until the `.status.state` field of the `IstioCNI` resource to be `Healthy`.
     metadata:
       name: default
     spec:
-      version: v1.31.5
+      version: v1.31.6
       namespace: istio-cni
       values:
         cni:
@@ -406,7 +408,7 @@ Wait until the `.status.state` field of the `Istio` resource to be `Healthy`.
     metadata:
       name: default
     spec:
-      version: v1.31.5
+      version: v1.31.6
       namespace: istio-system
       values:
         global:

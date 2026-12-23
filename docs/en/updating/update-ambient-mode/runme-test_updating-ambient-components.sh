@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ambient 模式组件升级文档测试脚本
 # 流程：铺垫安装 v1.30.4 ambient 环境（Istio/IstioCNI/ZTunnel + bookinfo）
-#       → 按 控制面 → IstioCNI → ZTunnel 顺序升级到 v1.31.5 → 验证工作负载
+#       → 按 控制面 → IstioCNI → ZTunnel 顺序升级到 v1.31.6 → 验证工作负载
 # 清理：cleanup 函数执行文档 update-ambient:cleanup 块（含 bookinfo 与三组件回收）
 
 set -e

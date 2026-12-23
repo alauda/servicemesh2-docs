@@ -3,7 +3,7 @@
 # 流程：卸载现有 servicemesh-operator2（含 CRD，已卸载则跳过）→ 以 Manual 审批装旧版（2.2）
 #       → 按 update-inplace 文档部署 Istio v1.30.4 + bookinfo
 #       → 批准 Operator 升级到新版（文档 "About Operator update process"）
-#       → 校验控制面未被自动升级（仍 v1.30.4 且恢复 Healthy）、流量正常 → 按文档把 Istio 升到 v1.31.5
+#       → 校验控制面未被自动升级（仍 v1.30.4 且恢复 Healthy）、流量正常 → 按文档把 Istio 升到 v1.31.6
 # 清理：update-inplace:cleanup；Operator 不是新版时卸载干净
 
 set -e
