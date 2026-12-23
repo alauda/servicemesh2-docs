@@ -21,24 +21,24 @@ If your revision name is not `default`, you can still use the `istio-injection=e
 
 1.  To find the name of your `Istio` resource, execute the following command:
 
-    ```shell
+    ```shell {name=injection-tag:get-istio}
     kubectl get istio
     ```
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-tag:get-istio-output}
     NAME      NAMESPACE      PROFILE   REVISIONS   READY   IN USE   ACTIVE REVISION   STATUS    VERSION   AGE
     default   istio-system             1           1       0        default-v1-31-6   Healthy   v1.31.6   37s
     ```
 
     In this case, the `Istio` resource is named `default`, but its underlying revision is `default-v1-31-6`.
 
-2.  Define the `IstioRevisionTag` resource in a YAML file:
+2.  Save the following `IstioRevisionTag` resource as `istioRevisionTag.yaml`:
 
     **Example `IstioRevisionTag` Resource YAML**
 
-    ```yaml
+    ```yaml {name=injection-tag:tag-yaml}
     apiVersion: sailoperator.io/v1
     kind: IstioRevisionTag
     metadata:
@@ -51,34 +51,34 @@ If your revision name is not `default`, you can still use the `istio-injection=e
 
 3.  Apply the `IstioRevisionTag` resource using this command:
 
-    ```shell
+    ```shell {name=injection-tag:apply}
     kubectl apply -f istioRevisionTag.yaml
     ```
 
 4.  Confirm the successful creation of the `IstioRevisionTag` resource with the following command:
 
-    ```shell
+    ```shell {name=injection-tag:get-tag}
     kubectl get istiorevisiontags.sailoperator.io
     ```
 
     **Example output**
 
-    ```shell
-    NAME      STATUS    IN USE   REVISION          AGE
-    default   Healthy   True     default-v1-31-6   15s
+    ```text {name=injection-tag:get-tag-output}
+    NAME      STATUS                    IN USE   REVISION          AGE
+    default   NotReferencedByAnything   False    default-v1-31-6   15s
     ```
 
-    As shown in the example, the new tag now references your active revision, `default-v1-31-6`. Now you can use the `istio-injection=enabled` label as if your revision was called `default`.
+    The tag points to the active revision, `default-v1-31-6`. The `IN USE` column can show `False` until a namespace or workload uses the tag.
 
 5.  Check that the pods are running without sidecars by executing the command below. All existing workloads in the target namespace should display `1/1` in the `READY` containers column.
 
-    ```shell
+    ```shell {name=injection-tag:before}
     kubectl get pods -n bookinfo
     ```
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-tag:before-output}
     NAME                              READY   STATUS    RESTARTS   AGE
     details-v1-85c7fcfd5b-fdx4q       1/1     Running   0          5m48s
     productpage-v1-775ffc67d8-89n5c   1/1     Running   0          5m48s
@@ -90,19 +90,19 @@ If your revision name is not `default`, you can still use the `istio-injection=e
 
 6.  Add the injection label to the `bookinfo` namespace with the following command:
 
-    ```shell
+    ```shell {name=injection-tag:enable-ns}
     kubectl label namespace bookinfo istio-injection=enabled
     ```
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-tag:enable-ns-output}
     namespace/bookinfo labeled
     ```
 
 7.  To activate sidecar injection, trigger a redeployment of the workloads in the `bookinfo` namespace by running this command:
 
-    ```shell
+    ```shell {name=injection-tag:restart}
     kubectl -n bookinfo rollout restart deployments
     ```
 
@@ -110,13 +110,13 @@ If your revision name is not `default`, you can still use the `istio-injection=e
 
 1.  Check the rollout's success by running the command below and confirming that the newly created pods show `2/2` containers in the `READY` column:
 
-    ```shell
+    ```shell {name=injection-tag:after}
     kubectl get pods -n bookinfo
     ```
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-tag:after-output}
     NAME                              READY   STATUS    RESTARTS   AGE
     details-v1-d964f49cb-bdlwn        2/2     Running   0          38s
     productpage-v1-79fbc54dfb-wbtf2   2/2     Running   0          38s
@@ -125,3 +125,17 @@ If your revision name is not `default`, you can still use the `istio-injection=e
     reviews-v2-6d65c788d4-q98pl       2/2     Running   0          38s
     reviews-v3-6cf5df6bb6-phnj9       2/2     Running   0          38s
     ```
+
+2.  Run the tag query from step 4 again. Verify that `STATUS` is `Healthy` and `IN USE` is `True`. Replace `<revision-name>` with the value in the `REVISION` column and confirm that all six Bookinfo Pods appear in the proxy list.
+
+    ```shell {name=injection-tag:verify-proxies}
+    istioctl proxy-status --revision <revision-name>
+    ```
+
+## Cleanup
+
+After removing the sample workloads and their namespace, delete the tag only if you created it for this example and no other workloads depend on it.
+
+```shell {name=injection-tag:cleanup}
+kubectl delete istiorevisiontag default
+```

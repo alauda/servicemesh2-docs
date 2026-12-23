@@ -8,16 +8,36 @@ Istio's `VirtualService`, `DestinationRule`, and `ServiceEntry` provide a `spec.
 
 Unlike `Sidecar` which allows a workload owner to control what dependencies it has, `exportTo` works in the opposite way, and allows the service owners to control their own service's visibility.
 
-For example, this configuration makes the `details` `Service` only visible to its own namespace, and the `client` namespace:
+Use the [sample workloads](./using-sidecar-import.mdx) with no Sidecar import restrictions. Save this merge patch as `details-export.yaml`. It limits the existing `details` Service to its own namespace (`.`) and the `client` namespace.
 
-```yaml
-apiVersion: v1
-kind: Service
+```yaml {name=scope-export:service-patch}
 metadata:
-  name: details
   annotations:
     networking.istio.io/exportTo: ".,client"
-spec: ...
+```
+
+Apply the patch to the existing Service:
+
+```shell {name=scope-export:patch}
+kubectl -n bookinfo patch service details --type=merge --patch-file details-export.yaml
+```
+
+## Verification
+
+Replace `<namespace>` and `<workload>` with the namespace and deployment under test. Compare the outbound cluster names before and after the change. Wait for the proxy configuration to converge.
+
+```shell {name=scope-export:clusters}
+istioctl proxy-config clusters deployment/<workload> -n <namespace> --direction outbound -o json
+```
+
+The `details.bookinfo.svc.cluster.local` cluster remains visible to `bookinfo/productpage-v1` and `client/curl`. In `scope-other/curl`, the details cluster disappears while ratings remains visible. Adjust the cluster domain if needed.
+
+## Cleanup
+
+If the annotation was initially absent, remove it and verify that details is visible again from all three namespaces.
+
+```shell {name=scope-export:cleanup}
+kubectl -n bookinfo annotate service details networking.istio.io/exportTo-
 ```
 
 ## Reference

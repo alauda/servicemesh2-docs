@@ -4,11 +4,23 @@ weight: 10
 
 # Using `Sidecar` import
 
-The [`egress.hosts`](https://istio.io/latest/docs/reference/config/networking/sidecar/#IstioEgressListener) field in `Sidecar` allows specifying a list of configurations to import. Only configurations matching the specified criteria will be seen by sidecars impacted by the `Sidecar` resource.
+The [`egress.hosts`](https://istio.io/latest/docs/reference/config/networking/sidecar/#IstioEgressListener) field in `Sidecar` allows specifying a list of configurations to import. Proxies governed by this resource receive only the selected configurations.
 
-For example:
+In a test mesh with no existing scope restrictions, deploy [Bookinfo](../application-deployment/deploying-the-bookinfo-application.mdx) with sidecar injection. Create the `client` and `scope-other` namespaces, enable sidecar injection in both, and deploy a curl client in each:
 
-```yaml
+```shell {name=scope-import:deploy-client}
+kubectl apply -n client -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/curl/curl.yaml
+```
+
+```shell {name=scope-import:deploy-other}
+kubectl apply -n scope-other -f https://raw.githubusercontent.com/alauda-mesh/istio/refs/heads/istio-1.31/samples/curl/curl.yaml
+```
+
+For the host filter, use two separate `ServiceEntry` resources in `external-services`, one for `example.com` and one for `other.test` on port 80. Both must initially be visible to all namespaces. No external requests are needed.
+
+Save the following configuration as `sidecar.yaml`:
+
+```yaml {name=scope-import:sidecar-yaml}
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
@@ -19,6 +31,33 @@ spec:
     - "./*" # Import all configuration from our own namespace
     - "bookinfo/*" # Import all configuration from the bookinfo namespace
     - "external-services/example.com" # Import only 'example.com' from the external-services namespace
+```
+
+Apply the Sidecar to the client namespace:
+
+```shell {name=scope-import:apply}
+kubectl apply -n client -f sidecar.yaml
+```
+
+## Verification
+
+Replace `<namespace>` and `<workload>` with the namespace and deployment under test. Compare the outbound cluster names before and after the change. Wait for the proxy configuration to converge.
+
+```shell {name=scope-import:clusters}
+istioctl proxy-config clusters deployment/<workload> -n <namespace> --direction outbound -o json
+```
+
+| Observer | Visible after applying the Sidecar | No longer visible |
+| --- | --- | --- |
+| `client/curl` | Local curl, Bookinfo details and ratings, `example.com` | curl in `scope-other` and `other.test` |
+| `bookinfo/productpage-v1` | curl in `scope-other` and `other.test` | None |
+
+## Cleanup
+
+Remove the example Sidecar. Both excluded hosts should reappear in the client proxy.
+
+```shell {name=scope-import:cleanup}
+kubectl delete sidecar.networking.istio.io default -n client
 ```
 
 ## Reference

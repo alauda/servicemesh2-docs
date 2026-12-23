@@ -17,13 +17,13 @@ However, during a revision-based upgrade, multiple `IstioRevision` resources may
 
 To list available revisions, use the following command:
 
-```bash
+```bash {name=injection-rev:list}
 kubectl get istiorevisions
 ```
 
 For example output:
 
-```
+```text {name=injection-rev:list-output}
 NAME              NAMESPACE      PROFILE   READY   STATUS    IN USE   VERSION   AGE
 default-v1-31-6   istio-system             True    Healthy   False    v1.31.6   40s
 ```
@@ -32,7 +32,7 @@ default-v1-31-6   istio-system             True    Healthy   False    v1.31.6   
 
 When the name of `IstioRevision` is `default`, you can use the following labels on a namespace or a pod to enable sidecar injection:
 
-| **Resource** | **Enabled label**              | **Disalbed label**              |
+| **Resource** | **Enabled label**              | **Disabled label**              |
 | ------------ | ------------------------------ | ------------------------------- |
 | Namespace    | `istio-injection=enabled`      | `istio-injection=disabled`      |
 | Pod          | `sidecar.istio.io/inject=true` | `sidecar.istio.io/inject=false` |
@@ -43,7 +43,7 @@ You can also enable injection by applying the `istio.io/rev: default` label to t
 
 ## Enabling sidecar injection with other revisions
 
-When then name of `IstioRevision` is not `default`, you'll need to use the specific `IstioRevision` name with the `istio.io/rev` label.
+When the name of `IstioRevision` is not `default`, you'll need to use the specific `IstioRevision` name with the `istio.io/rev` label.
 This links the pod to the desired control plane and enables sidecar injection.
 
 For instance, using the example revision `default-v1-31-6` from above, the following labels would enable sidecar injection:
