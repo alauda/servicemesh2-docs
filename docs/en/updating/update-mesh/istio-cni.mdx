@@ -26,7 +26,7 @@ You can update the Istio CNI resource version by changing the version in the res
 
 **Procedure**
 
-1. Change the version in the `Istio` resource. For example, to update to Istio `1.26.3`, set the spec.version field to `v1.26.3` by running the following command:
+1. Change the version in the `IstioCNI` resource. For example, to update to Istio `1.26.3`, set the `spec.version` field to `v1.26.3` by running the following command:
 
    ```bash
    kubectl patch istiocni default --type='merge' -p '{"spec":{"version":"v1.26.3"}}'
