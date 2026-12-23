@@ -158,18 +158,27 @@ This section exists so that you can walk through the update process from a known
 - You are logged in to the Alauda Container Platform web console as **cluster-admin**.
 - You have installed the **Alauda Container Platform Multi-Network** (previously **Alauda Container Platform Networking for Multus**) Cluster Plugin.
 - kube-ovn is v4.1.5 or later and uses overlay networking. Ambient mode does not work on a kube-ovn underlay network; see [Ambient mode does not work on a kube-ovn underlay network](../../about/release-notes/alauda-service-mesh-v2.3-known-issues.mdx#ambient-mode-requires-kube-ovn-overlay).
-- You have upgraded the Alauda Service Mesh v2 Operator to version 2.1.2 or later, and the new target version is available in the Operator. For more information, see [Understanding Operator updates and channels](../update-mesh/index.mdx#understanding-operator-updates-and-channels).
+- You have upgraded the Alauda Service Mesh v2 Operator to a version that includes Istio `v1.31.6` for this example. For more information, see [Understanding Operator updates and channels](../update-mesh/index.mdx#understanding-operator-updates-and-channels).
 - Istio is deployed in ambient mode. In this example, the `Istio`, `IstioCNI`, and `ZTunnel` resources are all named `default`.
 - The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.31 supports Kubernetes 1.32 to 1.37, and Istio 1.30 supports Kubernetes 1.32 to 1.36, so a cluster on a Kubernetes version that Istio 1.30 supports can be updated to Istio 1.31 without a Kubernetes upgrade.
 - You have installed `istioctl` on your local machine.
 - Workloads are enrolled in the ambient mesh. In this example, the Bookinfo application runs in the `bookinfo` namespace; see [Deploying the Bookinfo application in ambient mode](../../installing/ambient-mode/deploying-ambient-bookinfo.mdx).
 
+### Check ambient authorization policies \{#check-ambient-authorization-policies}
+
+Before updating, review the `DENY` rules in the `AuthorizationPolicy` resources enforced by ZTunnel. ZTunnel cannot inspect HTTP attributes and treats them as matches in these rules.
+
+- A rule that specifies only a path such as `/deny` denies **all traffic** in the policy scope.
+- A rule that denies `POST` requests from namespace `foo` denies **all traffic from `foo`** in scope. Only the Layer 4 conditions restrict the rule.
+
+To enforce HTTP conditions, use `targetRefs` to attach the policy to a [waypoint or a Service that uses it](../../installing/ambient-mode/ambient-l7-features.mdx). Verify that traffic goes through the waypoint and test both allowed and denied requests before and after the update.
+
 ### Updating the Istio control plane
 
-1. Change the version in the `Istio` resource. For example, to update to Istio `1.31.5`, set the `spec.version` field to `v1.31.5` by running the following command:
+1. Change the version in the `Istio` resource. For example, to update to Istio `1.31.6`, set the `spec.version` field to `v1.31.6` by running the following command:
 
     ```bash {name=update-ambient:patch-istio-version}
-    kubectl patch istio default --type='merge' -p '{"spec":{"version":"v1.31.5"}}'
+    kubectl patch istio default --type='merge' -p '{"spec":{"version":"v1.31.6"}}'
     ```
 
     The Operator replaces the running control plane with the new version. ZTunnel and any waypoint proxies reconnect to the new istiod instance automatically; the application pods keep running and do not need a restart.
@@ -190,7 +199,7 @@ This section exists so that you can walk through the update process from a known
 
     ```text {name=update-ambient:get-istio-update-output}
     NAME      NAMESPACE      PROFILE   REVISIONS   READY   IN USE   ACTIVE REVISION   STATUS    VERSION   AGE
-    default   istio-system   ambient   1           1       0        default           Healthy   v1.31.5   12m
+    default   istio-system   ambient   1           1       0        default           Healthy   v1.31.6   12m
     ```
 
 ### Updating the Istio CNI plugin
@@ -200,7 +209,7 @@ Update the Istio CNI plugin only after the control plane update has completed, b
 1. Set the `spec.version` field of the `IstioCNI` resource to the same version as the control plane:
 
     ```bash {name=update-ambient:patch-istiocni-version}
-    kubectl patch istiocni default --type='merge' -p '{"spec":{"version":"v1.31.5"}}'
+    kubectl patch istiocni default --type='merge' -p '{"spec":{"version":"v1.31.6"}}'
     ```
 
 2. Watch the `istio-cni-node` DaemonSet roll out:
@@ -225,7 +234,7 @@ Update the Istio CNI plugin only after the control plane update has completed, b
 
     ```text {name=update-ambient:get-istiocni-update-output}
     NAME      NAMESPACE   PROFILE   READY   STATUS    VERSION   AGE
-    default   istio-cni   ambient   True    Healthy   v1.31.5   15m
+    default   istio-cni   ambient   True    Healthy   v1.31.6   15m
     ```
 
 For details about the `IstioCNI` resource and its update behavior, see [The Istio CNI update process](../update-mesh/istio-cni.mdx).
@@ -239,13 +248,13 @@ Replacing a ZTunnel pod can reset long-lived TCP connections on that node. If yo
 :::
 
 :::note
-For ZTunnel v1.31.5, the Operator sets a default CPU limit of `2000m` and a default memory limit of `1024Mi` on the ZTunnel container. A limit that you set in `spec.values.ztunnel.resources.limits` of the `ZTunnel` resource takes precedence. If ZTunnel on a large node needs more memory, set a higher limit before you change the version.
+For ZTunnel v1.31.6, the Operator sets a default CPU limit of `2000m` and a default memory limit of `1024Mi` on the ZTunnel container. A limit that you set in `spec.values.ztunnel.resources.limits` of the `ZTunnel` resource takes precedence. If ZTunnel on a large node needs more memory, set a higher limit before you change the version.
 :::
 
 1. Set the `spec.version` field of the `ZTunnel` resource to the same version as the control plane:
 
     ```bash {name=update-ambient:patch-ztunnel-version}
-    kubectl patch ztunnel default --type='merge' -p '{"spec":{"version":"v1.31.5"}}'
+    kubectl patch ztunnel default --type='merge' -p '{"spec":{"version":"v1.31.6"}}'
     ```
 
 2. Watch the ZTunnel DaemonSet roll out:
@@ -275,8 +284,8 @@ For ZTunnel v1.31.5, the Operator sets a default CPU limit of `2000m` and a defa
     **Example output**
 
     ```text {name=update-ambient:get-ztunnel-update-output}
-    NAME      NAMESPACE   READY   STATUS    VERSION   AGE
-    default   ztunnel     True    Healthy   v1.31.5   18m
+    NAME      NAMESPACE   READY   STATUS    VERSION   REVISION   AGE
+    default   ztunnel     True    Healthy   v1.31.6              18m
     ```
 
 5. Inspect the per-node ZTunnel pods:

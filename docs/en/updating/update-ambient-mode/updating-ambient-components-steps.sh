@@ -114,11 +114,11 @@ ambient_update_upgrade() {
     local output
 
     # ==========================================
-    # Section 2: 升级 Istio 控制面 → v1.31.5
+    # Section 2: 升级 Istio 控制面 → v1.31.6
     # ==========================================
 
     # 13. 升级控制面版本
-    log_info "步骤 13: 升级 Istio 控制面版本至 v1.31.5"
+    log_info "步骤 13: 升级 Istio 控制面版本至 v1.31.6"
     runme run update-ambient:patch-istio-version || {
         log_error "升级 Istio 控制面版本失败"
         return 1
@@ -133,28 +133,28 @@ ambient_update_upgrade() {
     }
 
     # 15. 验证控制面版本（输出含动态 AGE 值，使用 __cmp_lines 验证关键字段）
-    log_info "步骤 15: 验证控制面已升级到 v1.31.5"
+    log_info "步骤 15: 验证控制面已升级到 v1.31.6"
     output=$(runme run update-ambient:get-istio-update 2>&1)
 
     if ! __cmp_lines "$output" "$(cat <<'EOF'
 + default
 + ambient
 + Healthy
-+ v1.31.5
++ v1.31.6
 EOF
     )"; then
         log_error "验证控制面版本失败"
         log_error "实际输出: $output"
         return 1
     fi
-    log_success "控制面版本验证通过 (v1.31.5)"
+    log_success "控制面版本验证通过 (v1.31.6)"
 
     # ==========================================
-    # Section 3: 升级 IstioCNI → v1.31.5
+    # Section 3: 升级 IstioCNI → v1.31.6
     # ==========================================
 
     # 16. 升级 IstioCNI 版本
-    log_info "步骤 16: 升级 IstioCNI 版本至 v1.31.5"
+    log_info "步骤 16: 升级 IstioCNI 版本至 v1.31.6"
     runme run update-ambient:patch-istiocni-version || {
         log_error "升级 IstioCNI 版本失败"
         return 1
@@ -176,7 +176,7 @@ EOF
     }
 
     # 19. 验证 IstioCNI 版本（输出含动态 AGE 值，使用 __cmp_lines 验证关键字段）
-    log_info "步骤 19: 验证 IstioCNI 已升级到 v1.31.5"
+    log_info "步骤 19: 验证 IstioCNI 已升级到 v1.31.6"
     output=$(runme run update-ambient:get-istiocni-update 2>&1)
 
     if ! __cmp_lines "$output" "$(cat <<'EOF'
@@ -184,21 +184,21 @@ EOF
 + istio-cni
 + True
 + Healthy
-+ v1.31.5
++ v1.31.6
 EOF
     )"; then
         log_error "验证 IstioCNI 版本失败"
         log_error "实际输出: $output"
         return 1
     fi
-    log_success "IstioCNI 版本验证通过 (v1.31.5)"
+    log_success "IstioCNI 版本验证通过 (v1.31.6)"
 
     # ==========================================
-    # Section 4: 升级 ZTunnel → v1.31.5
+    # Section 4: 升级 ZTunnel → v1.31.6
     # ==========================================
 
     # 20. 升级 ZTunnel 版本
-    log_info "步骤 20: 升级 ZTunnel 版本至 v1.31.5"
+    log_info "步骤 20: 升级 ZTunnel 版本至 v1.31.6"
     runme run update-ambient:patch-ztunnel-version || {
         log_error "升级 ZTunnel 版本失败"
         return 1
@@ -220,7 +220,7 @@ EOF
     }
 
     # 23. 验证 ZTunnel 版本（输出含动态 AGE 值，使用 __cmp_lines 验证关键字段）
-    log_info "步骤 23: 验证 ZTunnel 已升级到 v1.31.5"
+    log_info "步骤 23: 验证 ZTunnel 已升级到 v1.31.6"
     output=$(runme run update-ambient:get-ztunnel-update 2>&1)
 
     if ! __cmp_lines "$output" "$(cat <<'EOF'
@@ -228,14 +228,14 @@ EOF
 + ztunnel
 + True
 + Healthy
-+ v1.31.5
++ v1.31.6
 EOF
     )"; then
         log_error "验证 ZTunnel 版本失败"
         log_error "实际输出: $output"
         return 1
     fi
-    log_success "ZTunnel 版本验证通过 (v1.31.5)"
+    log_success "ZTunnel 版本验证通过 (v1.31.6)"
 
     return 0
 }

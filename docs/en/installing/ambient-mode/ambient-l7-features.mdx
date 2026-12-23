@@ -6,7 +6,7 @@ weight: 50
 
 Ambient mode provides stable L7 capabilities through the Gateway API `HTTPRoute` resource and the Istio `AuthorizationPolicy` resource.
 
-The `AuthorizationPolicy` resource functions in both sidecar and ambient modes. In ambient mode, authorization policies can be targeted for `ZTunnel` enforcement or attached to a waypoint for waypoint enforcement. To attach a policy to a waypoint, include a `targetRef` that references either the waypoint itself or a Service configured to use that waypoint.
+The `AuthorizationPolicy` resource functions in both sidecar and ambient modes. In ambient mode, authorization policies can be targeted for `ZTunnel` enforcement or attached to a waypoint for waypoint enforcement. To attach a policy to a waypoint, set `targetRefs` to reference the waypoint itself or a Service configured to use it. Use a waypoint for HTTP rules because ZTunnel can enforce only Layer 4 conditions.
 
 You can attach L4 or L7 policies to a waypoint proxy for identity-based enforcement. Once a waypoint is part of the traffic path, the destination `ZTunnel` identifies traffic by the waypoint's identity.
 

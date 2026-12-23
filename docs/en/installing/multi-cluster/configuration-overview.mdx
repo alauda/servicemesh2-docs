@@ -13,6 +13,11 @@ To configure a multi-cluster topology you must perform the following actions:
 - Apply the security certificates for each cluster.
 - Install Istio for each cluster.
 
+## Certificate checks \{#certificate-checks}
+
+- If an external CA issues certificates for ambient workloads, verify that each workload certificate contains exactly one valid, correctly encoded URI subject alternative name (SAN). ZTunnel uses this URI to identify the workload.
+- After installation or an update, check each gateway that uses a `kubernetes://` credential. Run `istioctl proxy-config secret <gateway-pod> -n <gateway-namespace>` in its cluster and verify that the expected certificate is active. The Secret Discovery Service (SDS) can withhold credentials when a proxy cannot prove its cluster identity.
+
 ## Creating certificates for a multi-cluster mesh \{#creating-certificates-for-a-multi-cluster-mesh}
 
 Create one root certificate authority (CA) certificate for both clusters. Have the shared root CA sign a separate intermediate CA certificate for each cluster.

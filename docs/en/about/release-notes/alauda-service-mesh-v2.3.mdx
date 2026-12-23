@@ -10,23 +10,24 @@ Alauda Service Mesh v2.3 is built on the [Istio](https://istio.io/) project and 
 
 ### Supported component versions
 
-- `Istio` version: v1.31.5
+- `Istio` version: v1.31.6
     - Istio 1.31 [supports Kubernetes](https://istio.io/latest/docs/releases/supported-releases/#support-status-of-istio-releases) 1.32, 1.33, 1.34, 1.35, 1.36, 1.37
-    - The Operator also bundles Istio v1.30.4 so that you can update a mesh from Alauda Service Mesh v2.2. Only Istio v1.31.5 is supported.
+    - The Operator also bundles Istio v1.30.4 so that you can update a mesh from Alauda Service Mesh v2.2. Only Istio v1.31.6 is supported.
 - `Kiali operator` version: v2.33.2
 
 ### Istio Features
 
-- Updated Istio to version 1.31.5.
+- Updated Istio to version 1.31.6.
     - **Ambient**: Weighted waypoint canaries (`istio.io/use-waypoint-canary` label and `istio.io/use-waypoint-canary-weight` annotation), ZTunnel worker threads sized from its CPU resources, `AUTO_PASSTHROUGH` listeners on ambient east-west gateways so that a mixed sidecar and ambient multi-network mesh needs a single east-west gateway, and automatic re-enrollment of pods whose network namespace was replaced.
     - **Traffic management**: A mesh-wide baseline `connectionPool` and `outlierDetection` (`meshConfig.defaultTrafficPolicy`), zone-aware load balancing for sidecars (`zoneAwareLbSetting`), the `ALLOW_ANY_DYNAMIC_DNS` outbound traffic policy mode for sidecars, `~` exclusions in `Sidecar` egress hosts, `prefixRewrite` in HTTP redirects, `budgetInterval` in retry budgets, and HTTP/2 keepalive settings in `DestinationRule`.
     - **Proxy configuration**: `connectionSettings` in `ProxyConfig` for listener buffer limits, HTTP timeouts, HTTP/2 settings, and path and header normalization, with an `EDGE` profile that applies edge-proxy defaults to gateways.
     - **Visibility**: `meshConfig.serviceEntryVisibility` controls which namespaces can see a `ServiceEntry`. Ambient mode enforces it by default; sidecars enforce it when `applyToSidecars` is set.
     - **Gateway API**: Gateway API v1.6 support. See [Gateway API resources that Istio ignores on Alauda Container Platform](./alauda-service-mesh-v2.3-known-issues.mdx#gateway-api-resources-ignored).
     - **Telemetry**: Multiple application metrics endpoints per pod (`prometheus.istio.io/scrape-targets` annotation) and opt-in mTLS-protected metrics ports on sidecars (`ENVOY_SECURE_METRICS_PORT`).
-    - **Security**: Fixes for the security bulletins [ISTIO-SECURITY-2026-007](https://istio.io/latest/news/security/istio-security-2026-007/), [ISTIO-SECURITY-2026-008](https://istio.io/latest/news/security/istio-security-2026-008/), [ISTIO-SECURITY-2026-009](https://istio.io/latest/news/security/istio-security-2026-009/), and [ISTIO-SECURITY-2026-010](https://istio.io/latest/news/security/istio-security-2026-010/), which affect Istio 1.30.4.
+    - **Security**: Fixes for the security bulletins [ISTIO-SECURITY-2026-007](https://istio.io/latest/news/security/istio-security-2026-007/), [ISTIO-SECURITY-2026-008](https://istio.io/latest/news/security/istio-security-2026-008/), [ISTIO-SECURITY-2026-009](https://istio.io/latest/news/security/istio-security-2026-009/), and [ISTIO-SECURITY-2026-010](https://istio.io/latest/news/security/istio-security-2026-010/). Istio 1.31.6 also addresses [ISTIO-SECURITY-2026-011](https://istio.io/latest/news/security/istio-security-2026-011/). It limits memory use from xDS client version reports, checks cluster identity before distributing secrets through SDS, and fixes certificate and policy validation in ambient mode.
 - References
     - [Istio 1.31 Release Announcement](https://istio.io/latest/news/releases/1.31.x/announcing-1.31/)
+    - [Istio 1.31.6 release notes](https://istio.io/latest/news/releases/1.31.x/announcing-1.31.6/)
     - [Istio 1.31 Upgrade Notes](https://istio.io/latest/news/releases/1.31.x/announcing-1.31/upgrade-notes/)
 
 ### Upgrade considerations
@@ -45,7 +46,7 @@ kind: Istio
 metadata:
   name: default
 spec:
-  version: v1.31.5
+  version: v1.31.6
   values:
     compatibilityVersion: "1.30"
 ```
@@ -58,9 +59,9 @@ spec:
 Review the following changes before you update. No compatibility version or option restores the previous behavior.
 
 - **Gateway tracing**: Gateways always create a separate upstream span for each request. Istio 1.31 removed the `PILOT_SPAWN_UPSTREAM_SPAN_FOR_GATEWAY` environment variable, so setting it, or setting the compatibility version to `1.30`, has no effect.
-- **Ambient authorization**: ZTunnel now enforces the `trustDomains` and `notTrustDomains` fields and the `source.trustDomain` condition of an `AuthorizationPolicy`, and expands trust domain aliases in principals. A policy that had no effect on ambient workloads can start to allow or deny traffic. Review the `AuthorizationPolicy` resources that apply to ambient workloads and use these fields.
+- **Ambient authorization**: ZTunnel now enforces the `trustDomains` and `notTrustDomains` fields and the `source.trustDomain` condition of an `AuthorizationPolicy`, and expands trust domain aliases in principals. Review `DENY` rules that use trust domains or HTTP attributes. A rule that matches only an HTTP path can block all traffic in scope after the ZTunnel update. See [Check ambient authorization policies](../../updating/update-ambient-mode/updating-ambient-components.mdx#check-ambient-authorization-policies).
+- **Ambient policy scope**: An empty `selector: {}` on a `PeerAuthentication` or `AuthorizationPolicy` has the same scope as an omitted selector. A port exception leaves inherited `STRICT` mTLS in effect on other ports. See [mTLS in ambient mode](../../installing/mtls.mdx#mtls-in-ambient-mode).
 - **Internal annotations**: Validation rejects Istio resources that set the `internal.istio.io/gateway-semantics` or `internal.istio.io/service-account-name` annotation, and istiod ignores these annotations on existing resources. Remove them from your resources before you update.
-- **JWKS fetching**: istiod limits JWKS and OpenID discovery responses to 1 MiB (`PILOT_JWKS_RESOLVER_MAX_RESPONSE_BYTES`) and does not fetch a `jwksUri` that resolves to a link-local or cloud metadata address, such as `169.254.169.254`. Check that the `jwksUri` of each `RequestAuthentication` resource meets these limits.
 - **ServiceEntry workload selector**: A `ServiceEntry` with an empty `workloadSelector` no longer selects every workload in its namespace. Add labels to the selector of each such resource.
 - **Gateway API routes**: An `HTTPRoute` without `backendRefs` returns HTTP status code 500 instead of 404.
 - **Metric labels**: The `source_app` and `destination_app` metric labels take the value of the `app` pod label when a pod also has the `app.kubernetes.io/name` label. Istio 1.30 used `app.kubernetes.io/name`. Update the dashboards and alerts that filter on these labels.
@@ -70,9 +71,11 @@ Review the following changes before you update. No compatibility version or opti
 
 #### Other changes
 
+- **JWKS fetching**: Check each `RequestAuthentication` before updating. By default, istiod blocks a `jwksUri` that resolves to a loopback address in addition to link-local and cloud metadata addresses. Move local endpoints to a trusted service reachable from istiod. Private network addresses are still allowed. Keep JWKS and OpenID discovery responses within the default 1 MiB limit (`PILOT_JWKS_RESOLVER_MAX_RESPONSE_BYTES`).
+- **Certificates**: If you use an external CA for ambient workloads or distribute gateway credentials across clusters, [check the workload certificates and gateway secrets](../../installing/multi-cluster/configuration-overview.mdx#certificate-checks).
 - **Gateway API `TCPRoute`**: Istio 1.31 processes `TCPRoute` only when the cluster provides the Gateway API v1.6.0 CRDs or later. Alauda Container Platform 4.3, 4.4, and 4.5 provide earlier versions, so Istio ignores every `TCPRoute` after the update. See [Gateway API resources that Istio ignores on Alauda Container Platform](./alauda-service-mesh-v2.3-known-issues.mdx#gateway-api-resources-ignored).
 - **Ambient tracing**: Waypoint proxies report spans under the destination service name again. Set `external_services.tracing.use_waypoint_name` to `false` in the `Kiali` resource after the update, otherwise Kiali shows no traces for ambient workloads. See [Updating the Kiali tracing configuration](../../updating/update-ambient-mode/updating-ambient-components.mdx#updating-the-kiali-tracing-configuration).
-- **ZTunnel resources**: When you update the `ZTunnel` resource to v1.31.5, the Operator sets a default CPU limit of `2000m` and a default memory limit of `1024Mi` on the ZTunnel container. A limit that you set in `spec.values.ztunnel.resources.limits` takes precedence. ZTunnel also sizes its worker threads from its CPU resources.
+- **ZTunnel resources**: When you update the `ZTunnel` resource to v1.31.6, the Operator sets a default CPU limit of `2000m` and a default memory limit of `1024Mi` on the ZTunnel container. A limit that you set in `spec.values.ztunnel.resources.limits` takes precedence. ZTunnel also sizes its worker threads from its CPU resources.
 
 ### Kiali Features
 

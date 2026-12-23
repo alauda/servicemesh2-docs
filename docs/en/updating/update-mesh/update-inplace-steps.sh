@@ -99,7 +99,7 @@ update_inplace_upgrade_istio() {
     local output
 
     # 10. 更新 Istio 版本
-    log_info "步骤 10: 更新 Istio 版本至 v1.31.5"
+    log_info "步骤 10: 更新 Istio 版本至 v1.31.6"
     runme run update-inplace:patch-istio-version || {
         log_error "更新 Istio 版本失败"
         return 1
@@ -119,7 +119,7 @@ update_inplace_upgrade_istio() {
 
     if ! __cmp_lines "$output" "$(cat <<'EOF'
 + Healthy
-+ v1.31.5
++ v1.31.6
 EOF
     )"; then
         log_error "检查 Istio 更新状态失败"
@@ -129,7 +129,7 @@ EOF
     log_success "Istio 更新状态验证通过"
 
     # 13. 更新 Istio CNI 插件到与控制面一致的版本（对应文档步骤 4，公共步骤见 istio-cni-update-steps.sh）
-    log_info "步骤 13: 更新 Istio CNI 插件至 v1.31.5"
+    log_info "步骤 13: 更新 Istio CNI 插件至 v1.31.6"
     update_istio_cni_and_verify || {
         log_error "更新 Istio CNI 插件失败"
         return 1
@@ -160,7 +160,7 @@ EOF
     output=$(runme run update-inplace:verify-proxy-status 2>&1)
 
     if ! __cmp_lines "$output" "$(cat <<'EOF'
-+ 1.31.5
++ 1.31.6
 + bookinfo
 + details-v1
 + productpage-v1

@@ -6,6 +6,8 @@ weight: 30
 
 ZTunnel works at Layer 4 (L4) of the OSI model: it proxies TCP byte streams and has no visibility into the application protocol above them. An established TCP connection therefore cannot be handed over from one ZTunnel process to its replacement. Because ZTunnel runs as a per-node DaemonSet, replacing it affects, at minimum, all mesh traffic on one node at a time. Understanding this rolling update behavior helps you plan updates for workloads that depend on long-lived connections.
 
+The new behavior of [HTTP `DENY` rules](./updating-ambient-components.mdx#check-ambient-authorization-policies) takes effect on each node as its ZTunnel is updated. Updating istiod alone changes the policy status message while the old ZTunnel continues to enforce the previous behavior.
+
 ## Rolling update phases
 
 By default, the ZTunnel DaemonSet uses the `RollingUpdate` strategy and processes one node at a time. On each node, the replacement passes through the following phases:
@@ -30,7 +32,7 @@ kind: ZTunnel
 metadata:
   name: default
 spec:
-  version: v1.31.5
+  version: v1.31.6
   namespace: ztunnel
   values:
     ztunnel:
@@ -59,7 +61,7 @@ ZTunnel processes cannot transfer established TCP connections to each other. To 
     metadata:
       name: default
     spec:
-      version: v1.31.5
+      version: v1.31.6
       namespace: ztunnel
       values:
         ztunnel:
