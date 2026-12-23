@@ -13,13 +13,13 @@
 | 文档 ID | 文档名，省略 .mdx | 原有块数 | 验收重点 |
 | --- | --- | ---: | --- |
 | ASM-DOC-037 | `identifying-the-revision-name` | 2 | InPlace 和 RevisionBased 的活动修订名 |
-| ASM-DOC-038 | `sidecar-injection-with-lables` | 21 | 整个命名空间注入、排除单个工作负载、单独选择 Pod |
+| ASM-DOC-038 | `sidecar-injection-with-labels` | 21 | 整个命名空间注入、排除单个工作负载、单独选择 Pod |
 | ASM-DOC-039 | `sidecar-injection-with-istiorevisiontag` | 13 | 默认别名指向非默认修订并实际注入 |
 | ASM-DOC-040 | `using-sidecar-import` | 1 | 消费方按命名空间和主机导入 |
 | ASM-DOC-041 | `using-export-to` | 1 | 服务仅对自身和指定命名空间可见 |
 | ASM-DOC-042 | `using-discovery-selectors` | 2 | 控制面过滤未选中命名空间，再动态纳入 |
 
-保留现有路径中的 `lables`，避免改变文档 URL 和脚本查找键。覆盖文中实际示例，暂不扩展到升级、Ambient、多集群、网关、全部选择器组合或访问控制测试。
+文档与脚本统一使用 `labels`，旧页面通过静态跳转保留入口。覆盖文中实际示例，暂不扩展到升级、Ambient、多集群、网关、全部选择器组合或访问控制测试。
 
 ## 2. Case 14 · Sidecar 注入
 
@@ -118,4 +118,4 @@ CASE_TYPE=scoping ./run-mesh-all.sh
 
 - 在 ACP 4.5 的 global 单集群上使用 Service Mesh v2 Operator v2.3.0-rc.5、Istio 1.31.6-asm-rc.1 和 Mesh v2 Test Suite，Bookinfo 与 curl 均读取预置清单。两组各 8 条 DocTest 记录（含安装、清理和卸载），首轮完整成功时分别耗时 371 秒和 373 秒，未计入环境初始化。
 - 未引用的 Tag 实测为 `NotReferencedByAnything`，此时 `Reconciled=True`。接入后再校验 `Healthy` 和 `InUse=True`。
-- 验证了 Tag 创建后失败、发现选择器生效后失败两条清理路径。离线断言可在文档仓库运行 `bash .helper/tests/sidecar-assertions.sh`。
+- 验证了 Tag 创建后失败、发现选择器生效后失败两条清理路径。文档仓库的 `bash .helper/tests/sidecar-assertions.sh` 和 `bash .helper/tests/sidecar-cleanup.sh` 分别验证断言和清理边界。框架仓库的 `bash framework/tests/mesh_sidecar_fixtures_test.sh` 离线验证 UID 归属、卸载条件和失败回收。

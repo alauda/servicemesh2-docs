@@ -15,13 +15,14 @@ test_using_sidecar_import() {
     existing=$(kubectl get sidecar.networking.istio.io -n client -o name) && [ -z "$existing" ] || return 1
     _import_visible + || return 1
     _mesh_apply_file scope-import:sidecar-yaml sidecar.yaml scope-import:apply || return 1
-    kubectl -n client get sidecar.networking.istio.io default -o jsonpath='{.metadata.uid}' > "$MESH_FIXTURES/sidecar" || return 1
+    _mesh_record sidecar.networking.istio.io/default -n client || return 1
     _import_visible -
 }
 
+_import_delete() {
+    _scope_guard && runme run scope-import:cleanup && _import_visible +
+}
+
 cleanup_using_sidecar_import() {
-    [ -s "$MESH_FIXTURES/sidecar" ] || return 0
-    _scope_guard || return 1
-    [ "$(cat "$MESH_FIXTURES/sidecar")" = "$(kubectl -n client get sidecar.networking.istio.io default -o jsonpath='{.metadata.uid}')" ] || return 1
-    runme run scope-import:cleanup && _import_visible +
+    _mesh_remove sidecar.networking.istio.io/default _import_delete -n client
 }

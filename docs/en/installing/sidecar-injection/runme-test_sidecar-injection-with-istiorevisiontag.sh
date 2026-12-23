@@ -47,7 +47,10 @@ test_sidecar_injection_with_istiorevisiontag() {
     _injection_proxies injection-tag:verify-proxies all && _injection_tag_status used
 }
 
+_injection_delete_tag() {
+    runme run injection-tag:cleanup
+}
+
 cleanup_sidecar_injection_with_istiorevisiontag() {
-    [ -f "$MESH_FIXTURES/istiorevisiontag_default" ] || return 0
-    _mesh_owned istiorevisiontag/default && runme run injection-tag:cleanup
+    _mesh_remove istiorevisiontag/default _injection_delete_tag
 }
