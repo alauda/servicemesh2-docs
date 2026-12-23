@@ -32,7 +32,7 @@ The `discoverySelectors` field takes an array of Kubernetes selectors that are a
 It is important to note that discovery selectors do not function as a security boundary. Even with the `discoverySelector` field configured, Istiod retains access to all namespaces.
 :::
 
-## How to Scoping the Service Mesh with Discovery Selectors
+## Scope the service mesh with discovery selectors
 
 When you have identified the namespaces to be included in the Service Mesh, you can configure `discoverySelectors` either during or after the installation. This is done by adding the necessary selectors to the `meshConfig.discoverySelectors` field within the `Istio` resource. For instance, you could configure Istio to only discover namespaces that have the label `istio-discovery=enabled`.
 
@@ -40,24 +40,26 @@ When you have identified the namespaces to be included in the Service Mesh, you 
 
   - Alauda Service Mesh v2 Operator is installed.
   - An Istio CNI is deployed.
-  - An Istio control plane is deployed.
+  - An Istio control plane is deployed. Use a dedicated test mesh with the [sample workloads](./using-sidecar-import.mdx), no existing discovery selectors or scope restrictions, and no existing `istio-discovery` labels. Changing discovery affects the entire control plane.
 
 **Procedure**
 
 1.  Apply a label to the namespace where the Istio control plane is running, such as the `istio-system` namespace.
 
-    ```shell
+    ```shell {name=scope-discovery:label-control-plane}
     kubectl label namespace istio-system istio-discovery=enabled
     ```
 
-2.  Update the `Istio` control plane resource by adding a `discoverySelectors` section that uses the same label.
+2.  Label the workload namespaces to include. Leave `scope-other` unlabeled for the comparison.
 
-    ```yaml
-    kind: Istio
-    apiVersion: sailoperator.io/v1
+    ```shell {name=scope-discovery:label-workloads}
+    kubectl label namespace client bookinfo istio-discovery=enabled
+    ```
+
+3.  Save this merge patch as `discovery.yaml`. It selects namespaces with the matching label.
+
+    ```yaml {name=scope-discovery:istio-patch}
     spec:
-      namespace: istio-system
-      # Applying the following contents to your Istio Custom Resource:
       values:
         meshConfig:
           discoverySelectors:
@@ -65,7 +67,42 @@ When you have identified the namespaces to be included in the Service Mesh, you 
                 istio-discovery: enabled
     ```
 
-3.  Verify that every namespace intended to host workloads for the Service Mesh is tagged with both the `discoverySelector` label and, if required, the relevant Istio injection label.
+4.  Apply the patch to the `default` control plane.
+
+    ```shell {name=scope-discovery:patch}
+    kubectl patch istio default --type=merge --patch-file discovery.yaml
+    ```
+
+## Verification
+
+Replace `<namespace>` and `<workload>` with the namespace and deployment under test. Compare the outbound cluster names before and after the change. Wait for the proxy configuration to converge.
+
+```shell {name=scope-discovery:clusters}
+istioctl proxy-config clusters deployment/<workload> -n <namespace> --direction outbound -o json
+```
+
+From `client/curl`, verify that the local curl and Bookinfo details clusters remain visible. The curl Service in `scope-other` still exists in Kubernetes, but its cluster disappears from the proxy.
+
+Include the namespace and confirm that the missing cluster returns:
+
+```shell {name=scope-discovery:include-other}
+kubectl label namespace scope-other istio-discovery=enabled
+```
+
+Remove the label and verify that the cluster disappears again:
+
+```shell {name=scope-discovery:exclude-other}
+kubectl label namespace scope-other istio-discovery-
+```
+
+## Cleanup
+
+Remove only the settings added in this example. Verify that the curl cluster in `scope-other` becomes visible again.
+
+```shell {name=scope-discovery:cleanup}
+kubectl patch istio default --type=merge -p '{"spec":{"values":{"meshConfig":{"discoverySelectors":null}}}}'
+kubectl label namespace istio-system client bookinfo istio-discovery-
+```
 
 ## Reference
 

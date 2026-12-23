@@ -455,7 +455,7 @@
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-12-23T05:03:48Z"
     },
-    "docs/en/installing/sidecar-injection/sidecar-injection-with-lables.mdx": {
+    "docs/en/installing/sidecar-injection/sidecar-injection-with-labels.mdx": {
       "sha256": "251f6d69b9c97ce4a7df8085b757fb9142ad738beac4cb5c99946633210b8a5e",
       "size": 9649,
       "description": "Demonstrates two label-driven sidecar injection methods on the Bookinfo application: namespace-wide enablement using `kubectl label namespace bookinfo istio-injection=enabled` plus a rollout restart, and per-pod selection via the revision label `istio.io/rev=<name>` (for example `my-mesh`) in the Deployment's `spec.template.metadata.labels`. Also shows how to opt a workload like `ratings-v1` out of an injected namespace by setting `sidecar.istio.io/inject: \"false\"`.",

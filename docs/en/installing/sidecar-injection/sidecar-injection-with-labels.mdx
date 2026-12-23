@@ -21,7 +21,7 @@ This method injects a sidecar proxy into all workloads within a given namespace.
 
 1.  Check the revision name of the Istio control plane with the following command:
 
-    ```shell
+    ```shell {name=injection-label:get-default}
     kubectl get istiorevisions
     ```
 
@@ -29,16 +29,20 @@ This method injects a sidecar proxy into all workloads within a given namespace.
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:get-default-output}
     NAME      NAMESPACE      PROFILE   READY   STATUS    IN USE   VERSION   AGE
     default   istio-system             True    Healthy   False    v1.31.6   2m
     ```
 
     Because the revision name is `default`, you can use the standard injection labels without specifying the exact revision.
 
-2.  Confirm that existing workloads in the target namespace show `1/1` ready containers by running the command below. This verifies the pods are currently running without sidecars.
+2.  Confirm that existing workloads in the target namespace show `1/1` ready containers by running the command below. Record the Pod UIDs so you can identify which Pods are replaced during rollout.
 
-    ```shell
+    ```shell {name=injection-label:check-existing-pods}
+    kubectl -n bookinfo get pods -o custom-columns=NAME:.metadata.name,UID:.metadata.uid
+    ```
+
+    ```shell {name=injection-label:before-ns}
     kubectl get pods -n bookinfo
     ```
 
@@ -46,7 +50,7 @@ This method injects a sidecar proxy into all workloads within a given namespace.
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:before-ns-output}
     NAME                              READY   STATUS    RESTARTS   AGE
     details-v1-c66556f6d-6zldd        1/1     Running   0          3m42s
     productpage-v1-5f568ff46d-kx7nn   1/1     Running   0          3m42s
@@ -58,19 +62,19 @@ This method injects a sidecar proxy into all workloads within a given namespace.
 
 3.  Apply the injection label to the `bookinfo` namespace by executing the following command:
 
-    ```shell
+    ```shell {name=injection-label:enable-ns}
     kubectl label namespace bookinfo istio-injection=enabled
     ```
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:enable-ns-output}
     namespace/bookinfo labeled
     ```
 
-4.  To apply the sidecar injection, redeploy the workloads in the `bookinfo` namespace. Initiate a rolling update for all deployments with this command:
+4.  Repeat the checks in step 2. The existing Pods retain their UIDs and still show `1/1`. Restart the deployments to create new Pods with sidecars:
 
-    ```shell
+    ```shell {name=injection-label:restart}
     kubectl -n bookinfo rollout restart deployments
     ```
 
@@ -78,7 +82,7 @@ This method injects a sidecar proxy into all workloads within a given namespace.
 
 1.  To verify the rollout, check that the new pods show `2/2` containers in the `READY` state, which confirms a successful sidecar injection. Use the following command:
 
-    ```shell
+    ```shell {name=injection-label:after-ns}
     kubectl get pods -n bookinfo
     ```
 
@@ -86,7 +90,7 @@ This method injects a sidecar proxy into all workloads within a given namespace.
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:after-ns-output}
     NAME                              READY   STATUS    RESTARTS   AGE
     details-v1-85c7fcfd5b-hftlt       2/2     Running   0          31s
     productpage-v1-775ffc67d8-482s6   2/2     Running   0          31s
@@ -94,6 +98,12 @@ This method injects a sidecar proxy into all workloads within a given namespace.
     reviews-v1-685fb87cb6-rch6v       2/2     Running   0          31s
     reviews-v2-76c4659bc6-vjcd8       2/2     Running   0          31s
     reviews-v3-f7b4c8678-zdnm7        2/2     Running   0          31s
+    ```
+
+    To verify the control plane connection, look for all six new Bookinfo Pods in the proxy list:
+
+    ```shell {name=injection-label:verify-default}
+    istioctl proxy-status --revision default
     ```
 
 ## Excluding a Workload from the Mesh
@@ -106,28 +116,20 @@ This example serves only as a demonstration. For the Bookinfo application to fun
 
 ### Procedure
 
-1.  Edit the `Deployment` resource for the application. In this example, we will exclude the `ratings-v1` service.
+1.  Exclude `ratings-v1` from injection. Save the following Pod template patch as `exclude-ratings.yaml`.
 
-    ```shell
-    kubectl -n bookinfo edit deployments ratings-v1
-    ```
-
-2.  In the `spec.template.metadata.labels` section of the `Deployment`, add the label `sidecar.istio.io/inject: "false"` to disable sidecar injection.
-
-    ```yaml
-    kind: Deployment
-    apiVersion: apps/v1
-    metadata:
-    name: ratings-v1
-    namespace: bookinfo
-    labels:
-      app: ratings
-      version: v1
+    ```yaml {name=injection-label:exclude-patch}
     spec:
       template:
         metadata:
           labels:
             sidecar.istio.io/inject: "false"
+    ```
+
+2.  Apply the patch to the deployment:
+
+    ```shell {name=injection-label:exclude}
+    kubectl -n bookinfo patch deployment ratings-v1 --type=merge --patch-file exclude-ratings.yaml
     ```
 
     :::note
@@ -140,7 +142,7 @@ This example serves only as a demonstration. For the Bookinfo application to fun
 
 1.  Confirm that the updated pod(s) lack a sidecar container and display `1/1` running containers by executing this command:
 
-    ```shell
+    ```shell {name=injection-label:after-exclude}
     kubectl get pods -n bookinfo
     ```
 
@@ -148,7 +150,7 @@ This example serves only as a demonstration. For the Bookinfo application to fun
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:after-exclude-output}
     NAME                              READY   STATUS    RESTARTS   AGE
     details-v1-85c7fcfd5b-hftlt       2/2     Running   0          4m7s
     productpage-v1-775ffc67d8-482s6   2/2     Running   0          4m7s
@@ -160,13 +162,15 @@ This example serves only as a demonstration. For the Bookinfo application to fun
 
 ## Enabling Sidecar Injection Using Pod Labels
 
-With this method, you can select individual workloads for sidecar injection rather than enabling it for an entire namespace. This is best suited for cases where only a small number of workloads require inclusion in the service mesh. The example also shows how to use a revision label for sidecar injection, where the `Istio` resource is named `my-mesh`. Using a distinct `Istio` resource name is necessary when multiple Istio control planes exist in one cluster or during a control plane upgrade that is based on revisions.
+To inject only selected workloads, label their Pod templates with the desired revision. This example uses the revision `my-mesh`.
+
+Start with a fresh `bookinfo` namespace without injection labels. If you followed the previous example, remove and redeploy Bookinfo without enabling namespace injection before continuing.
 
 ### Procedure
 
 1.  Check the Istio control plane's revision name by running this command:
 
-    ```shell
+    ```shell {name=injection-label:get-revision}
     kubectl get istiorevisions
     ```
 
@@ -174,7 +178,7 @@ With this method, you can select individual workloads for sidecar injection rath
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:get-revision-output}
     NAME      NAMESPACE      PROFILE   READY   STATUS    IN USE   VERSION   AGE
     my-mesh   istio-system             True    Healthy   False    v1.31.6   22s
     ```
@@ -183,7 +187,7 @@ With this method, you can select individual workloads for sidecar injection rath
 
 2.  Confirm that existing pods are running without sidecars by checking that they show `1/1` containers in the `READY` state. Use this command:
 
-    ```shell
+    ```shell {name=injection-label:before-pod}
     kubectl get pods -n bookinfo
     ```
 
@@ -191,7 +195,7 @@ With this method, you can select individual workloads for sidecar injection rath
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:before-pod-output}
     NAME                              READY   STATUS    RESTARTS   AGE
     details-v1-85c7fcfd5b-8kzrc       1/1     Running   0          74s
     productpage-v1-775ffc67d8-rtbxj   1/1     Running   0          74s
@@ -201,28 +205,20 @@ With this method, you can select individual workloads for sidecar injection rath
     reviews-v3-f7b4c8678-lw59c        1/1     Running   0          74s
     ```
 
-3.  Edit the `Deployment` resource of the application. For this example, modify the `ratings-v1` service.
+3.  Replace `<revision-name>` with the revision from step 1, for example, `my-mesh`. Save the following Pod template patch as `select-ratings.yaml`.
 
-    ```shell
-    kubectl -n bookinfo edit deployments ratings-v1
-    ```
-
-4.  Modify the `spec.template.metadata.labels` section of the `Deployment` to add the required pod injection or revision label. Here, it is `istio.io/rev: my-mesh`:
-
-    ```yaml
-    kind: Deployment
-    apiVersion: apps/v1
-    metadata:
-    name: ratings-v1
-    namespace: bookinfo
-    labels:
-      app: ratings
-      version: v1
+    ```yaml {name=injection-label:select-patch}
     spec:
       template:
         metadata:
           labels:
-            istio.io/rev: my-mesh
+            istio.io/rev: <revision-name>
+    ```
+
+4.  Apply the patch to the deployment:
+
+    ```shell {name=injection-label:select}
+    kubectl -n bookinfo patch deployment ratings-v1 --type=merge --patch-file select-ratings.yaml
     ```
 
     :::note
@@ -235,7 +231,7 @@ With this method, you can select individual workloads for sidecar injection rath
 
 1.  Confirm that the sidecar was injected successfully by verifying that only the `ratings-v1` pod displays `2/2` ready containers. Run the following command:
 
-    ```shell
+    ```shell {name=injection-label:after-pod}
     kubectl get pods -n bookinfo
     ```
 
@@ -243,7 +239,7 @@ With this method, you can select individual workloads for sidecar injection rath
 
     **Example output**
 
-    ```shell
+    ```text {name=injection-label:after-pod-output}
     NAME                              READY   STATUS    RESTARTS   AGE
     details-v1-85c7fcfd5b-8kzrc       1/1     Running   0          2m29s
     productpage-v1-775ffc67d8-rtbxj   1/1     Running   0          2m29s
@@ -254,3 +250,9 @@ With this method, you can select individual workloads for sidecar injection rath
     ```
 
 2.  Follow the same process for any other workloads you want to add to the mesh.
+
+To check which proxies connected to the selected revision, replace `<revision-name>` with the revision name and look for the new `ratings-v1` Pod in the output.
+
+```shell {name=injection-label:verify-proxies}
+istioctl proxy-status --revision <revision-name>
+```
