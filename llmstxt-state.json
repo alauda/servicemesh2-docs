@@ -519,11 +519,11 @@
       "updated_at": "2026-05-16T09:39:26Z"
     },
     "docs/en/uninstalling/uninstalling-alauda-service-mesh-in-ambient-mode.mdx": {
-      "sha256": "e16cc41141dcdf674713e06bced4f0fcca9e58dc788cb3d42853bc81e158a7d0",
-      "size": 10116,
+      "sha256": "35f3f0893f97f4461227cf2a61e7cd02f92dfbe5c0f4744e0c98df9ab2f06ea0",
+      "size": 10138,
       "description": "Tears down an ambient-mode Service Mesh by deleting waypoint proxy `Gateway` resources (selected via `istio.io/waypoint-for`), removing the `istio.io/dataplane-mode=ambient` label from enrolled namespaces, then deleting the `ZTunnel`, `Istio`, and `IstioCNI` resources, the `servicemesh-operator2` Subscription, and the `ztunnel`, `istio-system`, and `istio-cni` namespaces. Includes a final optional step to remove all `istio.io` and `sailoperator.io` CRDs.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-23T05:03:48Z"
+      "updated_at": "2026-12-23T06:20:43Z"
     },
     "docs/en/uninstalling/uninstalling-alauda-service-mesh.mdx": {
       "sha256": "2bbab3ff09d4e68a344e57a697aae6b9f4eb3238df767814018299e6edad4927",
@@ -547,11 +547,11 @@
       "updated_at": "2026-12-23T05:03:48Z"
     },
     "docs/en/updating/update-ambient-mode/updating-ambient-components.mdx": {
-      "sha256": "bd69276ddbd1e010e4450027063f5821490a3beae33ec44683f8f7eb08e9d8f6",
-      "size": 18332,
+      "sha256": "de96646c32b6a9f1cef944368df0dbcb241b6427569e32a86b04a21796c710aa",
+      "size": 18354,
       "description": "Upgrades Istio, IstioCNI and ZTunnel in order from v1.30.4 to v1.31.6. Reviews HTTP DENY policies before the rollout, verifies connectivity and component readiness, and updates Kiali tracing for Istio 1.31.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-23T05:03:48Z"
+      "updated_at": "2026-12-23T06:20:43Z"
     },
     "docs/en/updating/update-ambient-mode/updating-waypoint-proxies.mdx": {
       "sha256": "167ffcf181e751a00619bcd61509f0c15b6200e0a9a936b4ed9984258a6f9274",
@@ -596,25 +596,25 @@
       "updated_at": "2026-12-23T05:03:48Z"
     },
     "docs/en/updating/update-mesh/revision-based-strategy/update-revisionbased-and-istiorevisiontag.mdx": {
-      "sha256": "f63f79b42791f6e2a4db1df789780191dae45c3f17b8f386a0af102e6d5c3454",
-      "size": 16337,
+      "sha256": "1c793bbe981987e146888b18822246637fe1b2acba70a3052852701c8c28f211",
+      "size": 15501,
       "description": "Walks through a full canary upgrade driven by an `IstioRevisionTag` that points at an `Istio` resource using `RevisionBased`: install `IstioCNI`, `Istio`, the tag, and the Bookinfo sample, then patch `spec.version` from `v1.30.4` to `v1.31.6`. Verifies parallel `istiod` revisions with `kubectl get istio/istiorevision/istiorevisiontag`, retargets workloads by rolling deployments without editing namespace labels, and explains how `spec.updateStrategy.inactiveRevisionDeletionGracePeriodSeconds` controls cleanup of the old revision.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-23T05:03:48Z"
+      "updated_at": "2026-12-23T06:20:43Z"
     },
     "docs/en/updating/update-mesh/revision-based-strategy/update-revisionbased.mdx": {
-      "sha256": "cb5744a8508df9ddff04f35aade1ae84bb6d47c9109d0c287e06213c5d6394c1",
-      "size": 15445,
+      "sha256": "c52d8c311c22757e5209e38d2c27c148dc4c01845fe5f971cdc4c523cc41ad5d",
+      "size": 14581,
       "description": "Performs a `RevisionBased` upgrade without `IstioRevisionTag`, relying on the `istio.io/rev=<revision_name>` namespace label to move Bookinfo workloads from `default-v1-30-4` to `default-v1-31-6`. Covers installing `IstioCNI` and the `Istio` resource, patching `spec.version`, confirming two `istiod` pods coexist via `istioctl proxy-status`, relabeling the namespace, rolling deployments, and waiting out `inactiveRevisionDeletionGracePeriodSeconds` before the old `IstioRevision` is reaped.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-23T05:03:48Z"
+      "updated_at": "2026-12-23T06:20:43Z"
     },
     "docs/en/updating/update-mesh/update-inplace.mdx": {
-      "sha256": "75d4ae16d40ead97a5a88139b645dd6e428b2f9c02cf81e42e8bd344effe9f7b",
-      "size": 12577,
+      "sha256": "f2fb5bb3277431713f6a3884da4b23bc7d8b8443eb2f6b39d2e1258882f73e03",
+      "size": 12285,
       "description": "Covers the `InPlace` update strategy, where a single `istiod` revision is restarted with the new version and existing sidecars automatically reconnect; only one minor version step is supported per upgrade. Provides end-to-end procedures for installing `IstioCNI` and `Istio` with `spec.updateStrategy.type: InPlace`, deploying Bookinfo, patching `spec.version` to `v1.31.6`, restarting workloads to refresh Envoy proxies, verifying via `istioctl proxy-status`, and tearing down the dev environment with `kubectl delete istio/default istiocni/default`.",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-12-23T05:03:48Z"
+      "updated_at": "2026-12-23T06:20:43Z"
     },
     "docs/en/updating/upgrade-kiali/index.mdx": {
       "sha256": "a8ff8725a8be5de0e3d3150069a176b0381490d6d9bb723cea126c6e13682bdf",

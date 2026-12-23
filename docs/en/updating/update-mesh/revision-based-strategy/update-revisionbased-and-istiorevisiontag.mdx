@@ -148,13 +148,13 @@ You can use the following section to understand the update process. You can skip
    **Example output**
 
    ```text {name=update-revisionbased-tag:verify-proxy-install-output}
-   NAME                                         CLUSTER        CDS                LDS                EDS                RDS                ECDS        ISTIOD                                      VERSION
-   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     SYNCED (2m14s)     SYNCED (2m14s)     SYNCED (2m14s)     SYNCED (2m14s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     SYNCED (2m15s)     SYNCED (2m15s)     SYNCED (2m14s)     SYNCED (2m15s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     SYNCED (2m14s)     SYNCED (2m14s)     SYNCED (2m14s)     SYNCED (2m14s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     SYNCED (2m14s)     SYNCED (2m14s)     SYNCED (2m14s)     SYNCED (2m14s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     SYNCED (2m17s)     SYNCED (2m17s)     SYNCED (2m14s)     SYNCED (2m17s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     SYNCED (2m18s)     SYNCED (2m18s)     SYNCED (2m14s)     SYNCED (2m18s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
+   NAME                                         CLUSTER        ISTIOD                                      VERSION              SUBSCRIBED TYPES
+   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
    ```
 
 ## Updating Istio control plane with RevisionBased strategy and IstioRevisionTag
@@ -261,13 +261,13 @@ With the `RevisionBased` update strategy, an `IstioRevisionTag` resource defines
    **Example output**
 
    ```text {name=update-revisionbased-tag:verify-proxy-old-output}
-   NAME                                         CLUSTER        CDS               LDS               EDS               RDS               ECDS        ISTIOD                                      VERSION
-   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     SYNCED (2m4s)     SYNCED (2m4s)     SYNCED (2m3s)     SYNCED (2m4s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     SYNCED (2m4s)     SYNCED (2m4s)     SYNCED (2m3s)     SYNCED (2m4s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     SYNCED (2m4s)     SYNCED (2m4s)     SYNCED (2m3s)     SYNCED (2m4s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     SYNCED (2m4s)     SYNCED (2m4s)     SYNCED (2m3s)     SYNCED (2m4s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     SYNCED (2m4s)     SYNCED (2m4s)     SYNCED (2m3s)     SYNCED (2m4s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
-   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     SYNCED (2m4s)     SYNCED (2m4s)     SYNCED (2m3s)     SYNCED (2m4s)     IGNORED     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0
+   NAME                                         CLUSTER        ISTIOD                                      VERSION              SUBSCRIBED TYPES
+   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
    ```
 
    The `VERSION` column should match the old control plane version.
@@ -291,7 +291,7 @@ With the `RevisionBased` update strategy, an `IstioRevisionTag` resource defines
 
    The `VERSION` column should match the new control plane version.
 
-2. Verify that the old control plane, `Istio`, and `IstioRevision` resources has been deleted.
+2. Verify that the Operator has removed the old control plane and its `IstioRevision` after the grace period.
 
    a. Verify that the old control plane has been deleted by running the following command:
 
@@ -299,13 +299,13 @@ With the `RevisionBased` update strategy, an `IstioRevisionTag` resource defines
       kubectl get pods -n istio-system
       ```
 
-   b. Verify that the `Istio` resource has been deleted by running the following command:
+   b. Verify that the `Istio` resource lists `default-v1-31-6` as the active revision:
 
       ```bash {name=update-revisionbased-tag:verify-istio}
       kubectl get istio
       ```
 
-   c. Verify that the `IstioRevision` resource has been deleted by running the following command:
+   c. Verify that only the new `IstioRevision` remains for this mesh:
 
       ```bash {name=update-revisionbased-tag:verify-istiorevision}
       kubectl get istiorevision
