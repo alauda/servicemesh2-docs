@@ -85,8 +85,8 @@
 | 位置 | 改动 |
 | --- | --- |
 | `servicemesh2-docs/master` | 修改上述 6 篇 MDX 和对应新脚本。文档专属断言、示例和预期留在文档仓库。 |
-| `docs-runme-tests/main` 的 `projects/mesh/` | 增加两组用例共享的测试环境准备与回收函数。复用 `project.sh`、`framework/common.sh`、`verify.sh`，不改变通用引擎。 |
-| `run-mesh-all.sh` | 在 Case 2 后、Case 3 前串行插入 `case_begin_if "14" "Sidecar 注入" sidecar injection` 和 `case_begin_if "15" "网格范围" sidecar scoping`，保留原编号。复用 Case 1 的初始化，每组单独安装，结束保留 Operator 和 CRD。 |
+| `docs-runme-tests/main` 的 `projects/mesh/` | 增加两组用例共享的测试环境准备与回收函数，并提供两个独立 Case 入口脚本。入口分别创建自己的记录目录、加载 kubeconfig、安装网格并负责清理。复用 `project.sh`、`framework/common.sh`、`verify.sh`，不改变通用引擎。 |
+| `run-mesh-all.sh` | 在 Case 2 后、Case 3 前串行调用两个独立入口，保留 Case 14/15 编号。两组不复用 Case 3 的网格，每组单独安装和清理，结束保留 Operator 和 CRD。 |
 | `lynx/case-ids.tsv`、`docs/test-catalog.md`、`docs/dailybuild.md` | 登记 6 个文档 ID、脚本路径与命令，列出两个 Case 的标签和运行依赖。编号为 037–042。 |
 | `lynx/assets-manifest.tsv`、`lynx/docs-refs.tsv` | Bookinfo、curl 的 istio-1.31 URL 均已登记。沿用 `kubectl_apply_with_mirror` 和 Mesh v2 Test Suite 镜像映射。为固定 client 和 scope-other 命名空间补充各自的 curl 部署块，分别命名为 `scope-import:deploy-client`、`scope-import:deploy-other`，模式 D。联合构建时临时指定文档分支或 SHA。 |
 
@@ -94,6 +94,7 @@
 
 - 用例只在专用单集群运行。先核对上下文，检查固定名称的命名空间、控制面、CNI、默认 Tag 和注入 Webhook 等是否已占用。遇到非本轮对象即停止该场景并报告冲突。用 `RUNME_TEST_RUN_DIR` 记录本轮创建的资源、UID、原始字段和标签，跨进程清理时先核对归属。辅助函数使用 `_mesh_` 前缀，防止被 `run.sh` 当成测试或清理入口。
 - 在已载入测试 kubeconfig 的环境中执行准备和回收。使用 `bookinfo:cleanup` 删除本轮 Bookinfo，等待命名空间彻底消失再重建。对 curl 复用同一已登记 URL，ServiceEntry 仅作为测试前提，随测试命名空间回收。共享环境在 040 前就绪，直到 042 撤销复验后释放。
+- Case 14 和 Case 15 不是 Case 3 的前置步骤，也不共享 Case 3 的控制面。Case 3 会在自身流程中安装和清理网格，无法为这两组测试提供独立的资源归属和失败回收边界。两个入口脚本因此各自管理完整生命周期，`run-mesh-all.sh` 只保留选择和报告逻辑。
 - 失败时停止后续依赖步骤，并始终执行逆序清理。先恢复选择器和标签、注解、Sidecar，再删除测试工作负载、Tag、测试网格与 CNI。正常卸载复用 `uninstalling-alauda-service-mesh --skip-operator-and-crds`，只在所有相关对象确认属于本轮时调用。安装中途失败按创建记录精确回收。已不存在视为已清理，权限、超时或 UID 变化须报告。
 - 逐步检查返回码。`if ( ... )` 内不能只靠 `set -e`，显式保留测试与清理两份结果。普通失败记 `case_end 1`。若全局配置或默认注入规则残留会污染后续用例，记录残留并通过 `case_end_fatal 1` 中止。禁止把失败降为跳过。
 
