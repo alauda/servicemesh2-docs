@@ -165,7 +165,7 @@ With the `RevisionBased` update strategy, an `IstioRevisionTag` resource defines
 
 - You are logged in to the Alauda Container Platform web console as **cluster-admin**.
 - You have deployed Istio, and upgraded the Alauda Service Mesh v2 Operator to a version that provides the new target Istio version. For more information, see [Understanding Operator updates and channels](../index.mdx#understanding-operator-updates-and-channels).
-- You have installed the **Alauda Container Platform Multi-Network** (previously **Alauda Container Platform Networking for Multus**) Cluster Plugin, and kube-ovn must be v4.1.5 or later.
+- You have installed the **Alauda Container Platform Multi-Network** (previously **Alauda Container Platform Networking for Multus**) Cluster Plugin.
 - The cluster runs a Kubernetes version that the target Istio version supports. Istio 1.31 supports Kubernetes 1.32 to 1.37, and Istio 1.30 supports Kubernetes 1.32 to 1.36, so a cluster on a Kubernetes version that Istio 1.30 supports can be updated to Istio 1.31 without a Kubernetes upgrade.
 - You have installed `istioctl` on your local machine.
 - You have configured the Istio control plane to use the `RevisionBased` update strategy. In this example, the `Istio` resource named `default` is deployed in the `istio-system` namespace.
