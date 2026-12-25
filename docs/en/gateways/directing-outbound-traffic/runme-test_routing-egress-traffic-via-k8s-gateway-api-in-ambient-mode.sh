@@ -12,6 +12,21 @@ source "$FRAMEWORK_ROOT/projects/mesh/project.sh"
 
 # runme 命令可以在项目的任意目录中执行
 
+# kubectl exec 分离 stdout/stderr，runme 以 PTY 捕获后再合并，curl -v 的状态行可能没有前导 <。
+# < 是 curl 的输出标记，不是 HTTP 协议字段。只校验最终 HTTP 200 和 Envoy 响应头。
+_ambient_egress_verify_output() {
+    local output=$1 normalized status_line
+    normalized=${output//$'\r'}
+    case "$normalized" in
+        *$'\033'*) normalized=$(__strip_ansi "$normalized") ;;
+    esac
+    status_line=$(printf '%s\n' "$normalized" |
+        grep -E '^<?[[:space:]]*HTTP/[0-9.]+ [0-9]{3}([[:space:]]|$)' | tail -n 1 || true)
+
+    printf '%s\n' "$status_line" | grep -Eq '^<?[[:space:]]*HTTP/[0-9.]+ 200([[:space:]]|$)' &&
+        __cmp_contains "$output" 'server: istio-envoy'
+}
+
 test_ambient_egress_gateway() {
     log_info "=========================================="
     log_info "开始 Ambient 模式 Egress Gateway 测试"
@@ -127,16 +142,11 @@ EOF
 
     # 步骤 14: 验证 egress 连通性
     # 请求外部服务 httpbingo.org，可能受网络波动影响，使用 retry_command 重试
-    # 输出包含动态值，使用 __cmp_lines 验证关键字段
     log_info "步骤 14: 验证 egress 连通性"
     local egress_output
     egress_output=$(retry_command "runme run ambient-egress:verify-egress 2>&1" 10 5)
 
-    if ! __cmp_lines "$egress_output" "$(cat <<'EOF'
-+ < HTTP/1.1 200 OK
-+ < server: istio-envoy
-EOF
-    )"; then
+    if ! _ambient_egress_verify_output "$egress_output"; then
         log_error "Egress 连通性验证失败"
         log_error "实际输出: $egress_output"
         return 1
