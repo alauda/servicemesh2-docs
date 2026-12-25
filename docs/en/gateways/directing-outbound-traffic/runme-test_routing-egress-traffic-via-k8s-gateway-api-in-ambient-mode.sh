@@ -12,8 +12,8 @@ source "$FRAMEWORK_ROOT/projects/mesh/project.sh"
 
 # runme 命令可以在项目的任意目录中执行
 
-# kubectl exec 合并 stdout/stderr 后，curl -v 的状态行可能没有前导 <。
-# 只校验最终 HTTP 200 和 Envoy 响应头，避免把输出格式当成业务结果。
+# kubectl exec 分离 stdout/stderr，runme 以 PTY 捕获后再合并，curl -v 的状态行可能没有前导 <。
+# < 是 curl 的输出标记，不是 HTTP 协议字段。只校验最终 HTTP 200 和 Envoy 响应头。
 _ambient_egress_verify_output() {
     local output=$1 normalized status_line
     normalized=${output//$'\r'}
