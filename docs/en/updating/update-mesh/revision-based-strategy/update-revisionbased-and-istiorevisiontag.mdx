@@ -149,12 +149,12 @@ You can use the following section to understand the update process. You can skip
 
    ```text {name=update-revisionbased-tag:verify-proxy-install-output}
    NAME                                         CLUSTER        ISTIOD                                      VERSION              SUBSCRIBED TYPES
-   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
    ```
 
 ## Updating Istio control plane with RevisionBased strategy and IstioRevisionTag
@@ -262,12 +262,12 @@ With the `RevisionBased` update strategy, an `IstioRevisionTag` resource defines
 
    ```text {name=update-revisionbased-tag:verify-proxy-old-output}
    NAME                                         CLUSTER        ISTIOD                                      VERSION              SUBSCRIBED TYPES
-   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
-   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-rc.12     4 (CDS,LDS,EDS,RDS)
+   details-v1-6d47555dc6-zb7q9.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   productpage-v1-6bc7fbf668-mrhx5.bookinfo     Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   ratings-v1-58c5668d5b-dkbst.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   reviews-v1-658c4dc7fd-7cwct.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   reviews-v2-7f5ccbcdc6-8gzf2.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
+   reviews-v3-646657847d-79nns.bookinfo         Kubernetes     istiod-default-v1-30-4-79c8fddcf7-qnfmb     1.30.4-asm-r0       4 (CDS,LDS,EDS,RDS)
    ```
 
    The `VERSION` column should match the old control plane version.
