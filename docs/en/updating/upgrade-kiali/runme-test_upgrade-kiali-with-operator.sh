@@ -17,7 +17,7 @@ source "$FRAMEWORK_ROOT/projects/mesh/project.sh"
 source "$DOC_REPO_ROOT/docs/en/updating/operator-upgrade-steps.sh"
 source "$DOC_REPO_ROOT/docs/en/integration/observability/kiali-steps.sh"
 
-# 输出最新 Running 的 Kiali Pod 日志中的版本号（如 v2.33.2-rc.2），取不到输出空
+# 输出最新 Running 的 Kiali Pod 日志中的版本号（如 v2.33.2-r0），取不到输出空
 _kiali_server_version() {
     local pod cmd
     pod=$(kubectl -n istio-system get pods -l app.kubernetes.io/name=kiali \

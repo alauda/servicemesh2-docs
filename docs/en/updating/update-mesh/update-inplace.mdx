@@ -234,12 +234,12 @@ istioctl proxy-status
 
 ```text {name=update-inplace:verify-proxy-status-output}
 NAME                                        CLUSTER        ISTIOD                      VERSION             SUBSCRIBED TYPES
-details-v1-5c89dbb599-4t927.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-rc.1     4 (CDS,LDS,EDS,RDS)
-productpage-v1-f8fdd5649-xmxkt.bookinfo     Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-rc.1     4 (CDS,LDS,EDS,RDS)
-ratings-v1-ccf8bc48c-766tl.bookinfo         Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-rc.1     4 (CDS,LDS,EDS,RDS)
-reviews-v1-85dc746bfc-gsf6l.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-rc.1     4 (CDS,LDS,EDS,RDS)
-reviews-v2-5bd759b4c5-nkb62.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-rc.1     4 (CDS,LDS,EDS,RDS)
-reviews-v3-55d5b84fb9-wq9ds.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-rc.1     4 (CDS,LDS,EDS,RDS)
+details-v1-5c89dbb599-4t927.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-r0       4 (CDS,LDS,EDS,RDS)
+productpage-v1-f8fdd5649-xmxkt.bookinfo     Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-r0       4 (CDS,LDS,EDS,RDS)
+ratings-v1-ccf8bc48c-766tl.bookinfo         Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-r0       4 (CDS,LDS,EDS,RDS)
+reviews-v1-85dc746bfc-gsf6l.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-r0       4 (CDS,LDS,EDS,RDS)
+reviews-v2-5bd759b4c5-nkb62.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-r0       4 (CDS,LDS,EDS,RDS)
+reviews-v3-55d5b84fb9-wq9ds.bookinfo        Kubernetes     istiod-57559f96c4-v2h9g     1.31.6-asm-r0       4 (CDS,LDS,EDS,RDS)
 ```
 
 Check that `VERSION` matches the new control plane version for each workload. To view the synchronization status of each xDS type, run `istioctl proxy-status -v 1`.

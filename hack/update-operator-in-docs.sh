@@ -23,20 +23,19 @@
 #     - CSV 名称：servicemesh-operator2.v<OLD_VERSION> -> servicemesh-operator2.v<NEW_VERSION>
 #     - 示例输出里的 VERSION 列：<OLD_VERSION> -> <NEW_VERSION>
 #     - 版本化订阅通道：stable-<旧主.次> -> stable-<新主.次>
-#       通道名由版本号推断，不需要额外参数（如 2.2.0-r1 推断出 stable-2.2）。
+#       通道名由版本号推断，不需要额外参数（如 2.2.0-r0 推断出 stable-2.2）。
 #
 #   替换只在版本号两侧都不是版本号字符时生效，因此文档里 `stable-<version>`、
 #   `2.0.x` 这类泛化示例不会被改动。
 #
-#   版本号长度变化（如 2.1.0 -> 2.2.0-r1）会让示例输出的表格错位，因此替换后会
+#   版本号长度变化（如 2.9.0-r0 -> 2.10.0-r0）会让示例输出的表格错位，因此替换后会
 #   按原有列间距重新对齐受影响的表格代码块。
 #
 # 用法：
 #   ./hack/update-operator-in-docs.sh <NEW_VERSION> <OLD_VERSION>
 #
 # 示例：
-#   ./hack/update-operator-in-docs.sh 2.2.0-r1 2.1.0
-#   ./hack/update-operator-in-docs.sh 2.2.0-r2 2.2.0-r1
+#   ./hack/update-operator-in-docs.sh 2.3.0 2.2.0
 # ============================================================================
 
 set -euo pipefail
@@ -51,21 +50,17 @@ fi
 NEW_VERSION="$1"
 OLD_VERSION="$2"
 
-# 版本格式校验：x.y.z，后面可带由字母、数字、点或连字符组成的后缀（如 -r1、-rc.0）
-VERSION_REGEX='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$'
-if ! [[ "$NEW_VERSION" =~ $VERSION_REGEX ]]; then
-    echo "Error: New version '$NEW_VERSION' does not match the expected operator version format." >&2
+# 仅更新基础版本，兼容传入候选版或正式版包号。
+VERSION_REGEX='^[0-9]+\.[0-9]+\.[0-9]+(-(rc\.|r)[0-9]+)?$'
+if ! [[ "$NEW_VERSION" =~ $VERSION_REGEX && "$OLD_VERSION" =~ $VERSION_REGEX ]]; then
+    echo "请使用 X.Y.Z、X.Y.Z-rc.N 或 X.Y.Z-rN" >&2
     exit 1
 fi
-
-if ! [[ "$OLD_VERSION" =~ $VERSION_REGEX ]]; then
-    echo "Error: Old version '$OLD_VERSION' does not match the expected operator version format." >&2
-    exit 1
-fi
-
+NEW_VERSION="${NEW_VERSION%%-*}-r0"
+OLD_VERSION="${OLD_VERSION%%-*}-r0"
 if [ "$NEW_VERSION" = "$OLD_VERSION" ]; then
-    echo "Error: New version and old version are identical ('$NEW_VERSION')." >&2
-    exit 1
+    echo "插件版本未变，无需更新。"
+    exit 0
 fi
 
 # 由版本号推断版本化订阅通道名（取主.次）

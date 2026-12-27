@@ -19,15 +19,13 @@
 #
 # 说明：
 #   此脚本仅更新 docs/en/integration/observability/kiali.mdx 中的 Kiali 版本。
-#   支持标准版本（x.y.z）以及带预发布或发行后缀的版本（如 x.y.z-rc.0、
-#   x.y.z-r0）。
+#   CSV 和 VERSION 列统一使用 -r0 示例。
 #
 # 用法：
 #   ./hack/update-kiali-in-docs.sh <NEW_VERSION> <OLD_VERSION>
 #
 # 示例：
-#   ./hack/update-kiali-in-docs.sh 2.27.1-rc.0 2.22.2
-#   ./hack/update-kiali-in-docs.sh 2.27.1-r0 2.27.1-rc.0
+#   ./hack/update-kiali-in-docs.sh 2.33.2 2.27.1
 # ============================================================================
 
 set -euo pipefail
@@ -42,16 +40,17 @@ fi
 NEW_VERSION="$1"
 OLD_VERSION="$2"
 
-# 版本格式校验：x.y.z，后面可带由字母、数字、点或连字符组成的后缀
-VERSION_REGEX='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$'
-if ! [[ "$NEW_VERSION" =~ $VERSION_REGEX ]]; then
-    echo "Error: New version '$NEW_VERSION' does not match the expected Kiali version format." >&2
+# 仅更新基础版本，兼容传入候选版或正式版包号。
+VERSION_REGEX='^[0-9]+\.[0-9]+\.[0-9]+(-(rc\.|r)[0-9]+)?$'
+if ! [[ "$NEW_VERSION" =~ $VERSION_REGEX && "$OLD_VERSION" =~ $VERSION_REGEX ]]; then
+    echo "请使用 X.Y.Z、X.Y.Z-rc.N 或 X.Y.Z-rN" >&2
     exit 1
 fi
-
-if ! [[ "$OLD_VERSION" =~ $VERSION_REGEX ]]; then
-    echo "Error: Old version '$OLD_VERSION' does not match the expected Kiali version format." >&2
-    exit 1
+NEW_VERSION="${NEW_VERSION%%-*}-r0"
+OLD_VERSION="${OLD_VERSION%%-*}-r0"
+if [ "$NEW_VERSION" = "$OLD_VERSION" ]; then
+    echo "插件版本未变，无需更新。"
+    exit 0
 fi
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
