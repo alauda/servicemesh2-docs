@@ -22,6 +22,13 @@ test_uninstalling_alauda_build_of_kiali() {
         log_info "启用轻量清理模式：跳过卸载 kiali-operator subscription 和 Kiali CRDs"
     fi
 
+    # 没有 Kiali CRD 的集群（例如多集群 Kiali 用例因监控存储不共用的环境前提被跳过，
+    # 未在该集群安装 kiali-operator/CRD）上，卸载用例不适用，按环境跳过而不是报失败。
+    if ! kubectl get crd kialis.kiali.io >/dev/null 2>&1; then
+        skip_test_env "集群上没有 Kiali CRD，跳过 Kiali 卸载测试"
+        return 0
+    fi
+
     # 1. 获取 Kiali 资源名称
     log_info "步骤 1: 获取 Kiali 资源名称"
     local kiali_output
