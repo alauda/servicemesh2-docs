@@ -195,10 +195,12 @@ When updating Istio using the `InPlace` strategy, you can increment the version 
 
    The Service Mesh v2 Operator deploys a new version of the control plane that replaces the old version of the control plane. The sidecars automatically reconnect to the new control plane.
 
-2. Wait for the Istio control plane to become ready by running the following command:
+2. Wait for the Operator to observe the updated resource before checking readiness. The previous version can still report `Ready` immediately after the patch.
 
    ```bash {name=update-inplace:wait-istio-update-ready}
-   kubectl wait --for condition=Ready istio/default --timeout=3m
+   generation=$(kubectl get istio default -o jsonpath='{.metadata.generation}') &&
+     kubectl wait --for="jsonpath={.status.observedGeneration}=$generation" istio/default --timeout=3m &&
+     kubectl wait --for condition=Ready istio/default --timeout=3m
    ```
 
 3. Confirm that the new version of the control plane is ready by running the following command:

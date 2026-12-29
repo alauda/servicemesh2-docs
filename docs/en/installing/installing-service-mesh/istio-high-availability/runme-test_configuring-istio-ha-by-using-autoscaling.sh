@@ -27,6 +27,7 @@ test_configuring_istio_ha_by_using_autoscaling() {
     }
 
     if ! __cmp_lines "$console_yaml" "$(cat <<'EOF'
++ autoscaleEnabled: true
 + autoscaleMin: 2
 + autoscaleMax: 5
 + cpu:
@@ -107,6 +108,15 @@ EOF
         return 1
     fi
     log_success "istiod Pod 已达到预期副本数"
+
+    # 两个固定副本也能通过 Pod 数量检查，必须确认 HPA 已接管。
+    local hpa_cmd
+    hpa_cmd=$(runme print istio-ha-autoscaling:verify-hpa) || return 1
+    [[ -n "$hpa_cmd" ]] || return 1
+    if ! retry_command "$hpa_cmd -o json | jq -e '.spec.minReplicas == 2 and .spec.maxReplicas == 5'" 12 5; then
+        log_error "未找到副本范围为 2–5 的 istiod HPA"
+        return 1
+    fi
 
     # 5. 校验验证步骤输出
     log_info "步骤 5: 校验 istiod Pod 状态"

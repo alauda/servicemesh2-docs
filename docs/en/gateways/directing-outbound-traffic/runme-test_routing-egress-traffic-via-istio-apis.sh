@@ -150,7 +150,7 @@ EOF
     log_success "egress 访问验证通过"
 
     # 步骤 13: 校验请求确实经 egress 网关转发（网关访问日志含外部主机与 outbound 集群名）
-    # 每轮重发请求确保访问日志产生，再取网关最后一行日志；外部网络 + 日志刷新滞后，手动重试
+    # 每轮重发请求确保访问日志产生，再按域名过滤所有网关副本的日志；外部网络 + 日志刷新滞后，手动重试
     log_info "步骤 13: 校验 egress 网关访问日志"
     local log_cmd log_output ok=1 i
     log_cmd=$(_gw_render_block istio-egress:verify-gateway-log "$GW_NAME" "$GW_NS")
@@ -195,14 +195,21 @@ cleanup_routing_egress_traffic_via_istio_apis() {
 
     local rc=0
 
-    # 删除 curl 命名空间（文档块驱动；连带 ServiceEntry / VirtualService / curl）
-    runme run istio-egress:cleanup || {
-        log_error "清理 curl 命名空间失败"
-        rc=1
-    }
+    # 测试创建了 Telemetry 和专用命名空间。中途失败后也允许再次清理。
+    local block cmd line
+    for block in cleanup-telemetry cleanup cleanup-namespace; do
+        cmd=$(_gw_render_block "istio-egress:$block" "$GW_NAME" "$GW_NS") || return 1
+        if [[ -z "$cmd" ]]; then
+            log_error "缺少清理命令 istio-egress:$block"
+            return 1
+        fi
+        while IFS= read -r line; do
+            [[ -n "$line" ]] || continue
+            eval "$line --ignore-not-found" || rc=1
+        done <<< "$cmd"
+    done
 
-    # 删除 egress 注入网关命名空间（install_gateway_via_injection 所建，测试基建；
-    # 连带 Gateway / DestinationRule / Telemetry）
+    # 仅回收本测试安装的注入网关命名空间。
     kubectl delete namespace "$GW_NS" --ignore-not-found || rc=1
     egress_mock_cleanup || rc=1
 

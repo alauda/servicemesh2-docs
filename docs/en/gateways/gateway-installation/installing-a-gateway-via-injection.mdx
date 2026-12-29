@@ -204,7 +204,7 @@ The following procedure applies to both ingress and egress gateway deployments.
 10. Verify that the gateway service is targeting the endpoint of the gateway pods by running the following command:
 
     ```bash {name=install-gateway-injection:verify-endpoints}
-    kubectl get endpoints <gateway_name> -n <gateway_namespace>
+    kubectl get endpointslices -n <gateway_namespace> -l kubernetes.io/service-name=<gateway_name>
     ```
 
 You should see output similar to the following example:
@@ -212,13 +212,12 @@ You should see output similar to the following example:
 **Example output**
 
 ```
-NAME              ENDPOINTS                                             AGE
-<gateway_name>    10.131.0.181:15021,10.131.0.181:80,10.131.0.181:443   1m
+NAME                   ADDRESSTYPE   PORTS          ENDPOINTS       AGE
+<gateway_name>-jwpds   IPv4          80,443,15021   10.131.0.181    1m
 ```
 
 10. *Optional* : Create a YAML file named `gateway-hpa.yaml` that defines a horizontal pod autoscaler for the gateway.
-    The following example sets the minimum replicas to `2` and the maximum replicas to `5` and scales the replicas up when average CPU utilization exceeds 80% of the CPU resource limit.
-    This limit is specified in the pod template of the deployment for the gateway.
+    The following example sets the minimum replicas to `2` and the maximum replicas to `5` and scales the replicas up when average CPU utilization exceeds 80% of the requested CPU. The gateway Pod template in this example requests `100m` of CPU per proxy.
 
     ```yaml title="gateway-hpa.yaml" {name=install-gateway-injection:gateway-hpa-yaml}
     apiVersion: autoscaling/v2

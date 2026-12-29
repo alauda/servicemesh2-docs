@@ -42,6 +42,7 @@ With autoscaling, you specify the minimum and maximum number of Istio control pl
       namespace: istio-system
       values:
         pilot:
+          autoscaleEnabled: true
           autoscaleMin: 2  # [!code callout]
           autoscaleMax: 5  # [!code callout]
           cpu:
@@ -83,6 +84,7 @@ With autoscaling, you specify the minimum and maximum number of Istio control pl
     spec:
       values:
         pilot:
+          autoscaleEnabled: true
           autoscaleMin: 2
           autoscaleMax: 5
           cpu:
@@ -95,6 +97,12 @@ With autoscaling, you specify the minimum and maximum number of Istio control pl
     For field explanations of these settings, see [Configuring via the web console](#configuring-via-the-web-console).
 
 ## Verification
+
+Check that the HorizontalPodAutoscaler exists and reports the configured minimum and maximum. A fixed replica count can also produce two running Pods. If you previously set `autoscaleEnabled: false`, make sure you changed it to `true`.
+
+```bash {name=istio-ha-autoscaling:verify-hpa}
+kubectl get hpa istiod -n istio-system
+```
 
 Check the status of the Istio control plane pods:
 

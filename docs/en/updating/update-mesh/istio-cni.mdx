@@ -41,10 +41,12 @@ You can update the Istio CNI resource version by changing the version in the res
    kubectl patch istiocni default --type='merge' -p '{"spec":{"version":"v1.31.6"}}'
    ```
 
-2. Watch the `istio-cni-node` DaemonSet roll out the new version by running the following command:
+2. Wait for the Operator to observe the update before watching the DaemonSet. Otherwise the rollout command can report success for the previous version.
 
    ```bash {name=update-istio-cni:rollout-status}
-   kubectl rollout status daemonset/istio-cni-node -n istio-cni
+   generation=$(kubectl get istiocni default -o jsonpath='{.metadata.generation}') &&
+     kubectl wait --for="jsonpath={.status.observedGeneration}=$generation" istiocni/default --timeout=5m &&
+     kubectl rollout status daemonset/istio-cni-node -n istio-cni
    ```
 
 3. After the rollout completes, wait until the `IstioCNI` resource reports the `Ready` condition by running the following command:
