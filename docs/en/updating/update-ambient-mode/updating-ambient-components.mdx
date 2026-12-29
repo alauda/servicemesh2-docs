@@ -183,10 +183,12 @@ To enforce HTTP conditions, use `targetRefs` to attach the policy to a [waypoint
 
     The Operator replaces the running control plane with the new version. ZTunnel and any waypoint proxies reconnect to the new istiod instance automatically; the application pods keep running and do not need a restart.
 
-2. Wait for the control plane to become ready:
+2. Wait for the Operator to observe the updated resource before checking readiness. The previous version can still report `Ready` immediately after the patch.
 
     ```bash {name=update-ambient:wait-istio-update}
-    kubectl wait --for=condition=Ready istios/default --timeout=3m
+    generation=$(kubectl get istio default -o jsonpath='{.metadata.generation}') &&
+      kubectl wait --for="jsonpath={.status.observedGeneration}=$generation" istio/default --timeout=3m &&
+      kubectl wait --for=condition=Ready istios/default --timeout=3m
     ```
 
 3. Confirm that the control plane reports the new version:
@@ -212,10 +214,12 @@ Update the Istio CNI plugin only after the control plane update has completed, b
     kubectl patch istiocni default --type='merge' -p '{"spec":{"version":"v1.31.6"}}'
     ```
 
-2. Watch the `istio-cni-node` DaemonSet roll out:
+2. Wait for the Operator to observe the update before watching the DaemonSet. Otherwise the rollout command can report success for the previous version.
 
     ```bash {name=update-ambient:rollout-istiocni}
-    kubectl rollout status daemonset/istio-cni-node -n istio-cni
+    generation=$(kubectl get istiocni default -o jsonpath='{.metadata.generation}') &&
+      kubectl wait --for="jsonpath={.status.observedGeneration}=$generation" istiocni/default --timeout=5m &&
+      kubectl rollout status daemonset/istio-cni-node -n istio-cni
     ```
 
 3. Wait for the `IstioCNI` resource to report readiness:
@@ -257,10 +261,12 @@ For ZTunnel v1.31.6, the Operator sets a default CPU limit of `2000m` and a defa
     kubectl patch ztunnel default --type='merge' -p '{"spec":{"version":"v1.31.6"}}'
     ```
 
-2. Watch the ZTunnel DaemonSet roll out:
+2. Wait for the Operator to observe the update before watching the DaemonSet. Otherwise the rollout command can report success for the previous version.
 
     ```bash {name=update-ambient:rollout-ztunnel}
-    kubectl rollout status daemonset/ztunnel -n ztunnel
+    generation=$(kubectl get ztunnel default -o jsonpath='{.metadata.generation}') &&
+      kubectl wait --for="jsonpath={.status.observedGeneration}=$generation" ztunnel/default --timeout=10m &&
+      kubectl rollout status daemonset/ztunnel -n ztunnel
     ```
 
     <Directive type="note">

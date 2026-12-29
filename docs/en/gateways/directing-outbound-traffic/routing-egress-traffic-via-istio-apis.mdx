@@ -211,7 +211,7 @@ Use this approach for sidecar-based deployments. In ambient mode, configure egre
 13. Confirm that the request was routed via the gateway by running this command:
 
     <Directive type="info" title="Enable access logging">
-    Access logging must be active for this verification step to function correctly. You can enable it by creating the following `Telemetry` resource.
+    If gateway access logging is already enabled, skip this resource. Otherwise, create the following `Telemetry` resource. Wait for the configuration to propagate and repeat the request in step 12 before checking the logs.
     
     ```shell {name=istio-egress:telemetry}
     kubectl apply -f - <<EOF
@@ -232,7 +232,7 @@ Use this approach for sidecar-based deployments. In ambient mode, configure egre
     </Directive>
 
     ```shell {name=istio-egress:verify-gateway-log}
-    kubectl logs deployment/<gateway_name> -n <gateway_namespace> | tail -1
+    kubectl logs -n <gateway_namespace> -l istio=<gateway_name> -c istio-proxy --since=5m --tail=-1 | grep -F docs.alauda.io
     ```
 
     Your terminal should display information similar to this output:
@@ -245,8 +245,23 @@ Use this approach for sidecar-based deployments. In ambient mode, configure egre
 
 ## Cleanup
 
-Remove the resources created in this procedure:
+Remove only the resources you created for this example. The gateway and its namespace can be shared by other applications. If you created the optional access logging configuration, remove it first:
+
+```shell {name=istio-egress:cleanup-telemetry}
+kubectl delete telemetry.telemetry.istio.io gateway-access-log -n <gateway_namespace>
+```
+
+Remove the example routing resources:
 
 ```shell {name=istio-egress:cleanup}
+kubectl delete virtualservice.networking.istio.io egress-vs -n curl
+kubectl delete serviceentry.networking.istio.io egress-se -n curl
+kubectl delete gateway.networking.istio.io egress-gw -n <gateway_namespace>
+kubectl delete destinationrule.networking.istio.io egress-dr -n <gateway_namespace>
+```
+
+Delete the `curl` namespace only if it is dedicated to this example:
+
+```shell {name=istio-egress:cleanup-namespace}
 kubectl delete namespace curl
 ```

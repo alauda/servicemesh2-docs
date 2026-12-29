@@ -21,7 +21,7 @@ In ambient mode, `VirtualService` resources have limited compatibility and shoul
 - A `Ztunnel` resource has been created.
 - Gateway API CRDs are installed.
 - Confirm [Linux kernel compatibility](../gateway-installation/linux-kernel-compatibility-notice.mdx#linux-kernel-compatibility-notice).
-- Your Kubernetes cluster supports external load balancers (i.e., Services of type `LoadBalancer`).
+- For the external access steps, your cluster must support Services of type `LoadBalancer`.
 
 
 ## Procedure
@@ -364,10 +364,21 @@ In ambient mode, `VirtualService` resources have limited compatibility and shoul
 
 9.  Verify that the `httpbin` service is reachable from outside the cluster using the external hostname or IP address of the gateway `Service`. Set the `INGRESS_HOST` variable according to your cluster environment.
 
+    Check the Service before setting the host. Allocating a load balancer can take several minutes. While the external address is pending, the Gateway can still report its previous cluster-internal DNS name.
+
+    ```shell
+    kubectl -n httpbin get service httpbin-gateway-istio
+    ```
+
+    Continue when `EXTERNAL-IP` shows an address or hostname reachable from your client. If it stays `<pending>`, check the cluster's load balancer configuration. If your cluster only supports internal access, skip the external request and proceed to cleanup.
+
     a.  Set the `INGRESS_HOST` variable:
 
     ```shell {name=ambient-gw-api:get-ingress-host}
-    export INGRESS_HOST=$(kubectl get gtw httpbin-gateway -n httpbin -o jsonpath='{.status.addresses[0].value}')
+    export INGRESS_HOST=$(kubectl -n httpbin get service httpbin-gateway-istio -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+    if [ -z "$INGRESS_HOST" ]; then
+      INGRESS_HOST=$(kubectl -n httpbin get service httpbin-gateway-istio -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+    fi
     echo "INGRESS_HOST=$INGRESS_HOST"
     ```
 
