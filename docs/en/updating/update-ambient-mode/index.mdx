@@ -4,7 +4,7 @@ weight: 20
 
 # Updating Alauda Service Mesh in ambient mode
 
-In ambient mode, you update Alauda Service Mesh by raising the version of each mesh component resource in place. The Alauda Service Mesh v2 Operator then replaces the running component with the requested version. Application pods switch over to the upgraded ZTunnel proxy without being restarted or rescheduled, which is a key operational difference from sidecar mode, where every workload must be restarted before it picks up a new proxy version.
+In ambient mode, you update Alauda Service Mesh by raising the version of each mesh component resource in place. The Alauda Service Mesh v2 Operator then replaces the running component with the requested version. Pods in the ambient mesh switch over to the upgraded ZTunnel proxy without being restarted or rescheduled, which is a key operational difference from sidecar mode, where every workload must be restarted before it picks up a new proxy version.
 
 :::warning
 Ambient mode supports only the `InPlace` update strategy. ZTunnel follows a cluster-wide singleton architecture: a cluster runs exactly one ZTunnel instance at any given time. Running two ZTunnel versions side by side is therefore not possible, which rules out canary-style upgrades with the `RevisionBased` strategy.

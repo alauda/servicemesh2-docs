@@ -1,5 +1,8 @@
 ---
 weight: 20
+i18n:
+  additionalPrompts: |
+    In Chinese, translate “application” and “applications” as “应用” throughout, including headings. This page covers generic Kubernetes workloads. The ACP term “原生应用” does not apply.
 ---
 
 # Application Requirements
@@ -10,7 +13,7 @@ Many Kubernetes applications can be deployed in an Istio-enabled cluster without
 
 To be part of a mesh, Kubernetes pods must satisfy the following requirements:
 
-- **Application UIDs**: Ensure your pods do **not** run applications as a user with the user ID (UID) value of `1337` because `1337` is reserved for the sidecar proxy.
+- **User IDs**: The sidecar proxy reserves user ID (UID) `1337`. Do **not** run other containers in the pod with this UID.
 
 - **Pod labels**: We recommend explicitly declaring pods with an application identifier and version by using a pod label. These labels add contextual information to the metrics and telemetry that Istio collects. Each of these values are read from multiple labels ordered from highest to lowest precedence:
 
@@ -29,7 +32,7 @@ To be part of a mesh, Kubernetes pods must satisfy the following requirements:
 
 The following ports and protocols are used by the Istio sidecar proxy (Envoy).
 
-To avoid port conflicts with sidecars, applications should not use any of the ports used by Envoy.
+To avoid port conflicts, keep the following Envoy ports free in all other containers in the pod.
 
 | Port | Protocol | Description | Pod-internal only |
 | --- | --- | --- | --- |

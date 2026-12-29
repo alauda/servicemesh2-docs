@@ -13,10 +13,10 @@ Each kind of workload is configured separately:
 
 | Workload | Configuration |
 | --- | --- |
-| Application pods with an injected sidecar | `spec.values.global.proxy.seccompProfile` on the `Istio` resource. See [Injected sidecars](#sidecars). |
-| Gateways deployed with the Kubernetes Gateway API (`istio` gateway class) | `spec.values.gatewayClasses.istio` on the `Istio` resource. See [Gateway API gateways and waypoint proxies](#gateway-api). |
-| Waypoint proxies (`istio-waypoint` gateway class) | `spec.values.gatewayClasses.istio-waypoint` on the `Istio` resource. See [Gateway API gateways and waypoint proxies](#gateway-api). |
-| Gateways installed through gateway injection | The `securityContext` of your own gateway `Deployment`. See [Installing a gateway via injection](../gateways/gateway-installation/installing-a-gateway-via-injection.mdx). |
+| Pods with an injected sidecar | In the `Istio` resource, set `spec.values.global.proxy.seccompProfile`. See [Injected sidecars](#sidecars). |
+| Gateways deployed with the Kubernetes Gateway API (`istio` gateway class) | In the `Istio` resource, set `spec.values.gatewayClasses.istio`. See [Gateway API gateways and waypoint proxies](#gateway-api). |
+| Waypoint proxies (`istio-waypoint` gateway class) | In the `Istio` resource, set `spec.values.gatewayClasses.istio-waypoint`. See [Gateway API gateways and waypoint proxies](#gateway-api). |
+| Gateways installed through gateway injection | In your gateway `Deployment`, set `securityContext` for the `istio-proxy` container. See [Installing a gateway via injection](../gateways/gateway-installation/installing-a-gateway-via-injection.mdx). |
 
 ## Injected sidecars \{#sidecars}
 

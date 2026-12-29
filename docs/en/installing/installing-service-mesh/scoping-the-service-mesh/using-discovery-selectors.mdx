@@ -11,7 +11,7 @@ A workload is included in the Service Mesh if it satisfies these two conditions:
 
 By default, the control plane scans for workloads in every namespace within the cluster. This default behavior leads to two outcomes:
 
-  - Every proxy instance is configured for all namespaces, even for workloads not part of the mesh.
+  - Every proxy receives configuration for all namespaces. This configuration includes information about workloads outside the mesh.
   - A proxy sidecar is injected into any workload that has the correct injection label on its pod or namespace.
 
 ## Understanding discovery selectors
