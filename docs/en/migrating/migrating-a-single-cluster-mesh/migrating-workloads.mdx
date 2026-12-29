@@ -1,5 +1,8 @@
 ---
 weight: 20
+i18n:
+  additionalPrompts: |
+    In Chinese, use 自动插桩 for auto-instrumentation, 插桩 for instrumentation and 已插桩的工作负载 for instrumented workloads. Keep the Kubernetes resource kind Instrumentation in English.
 ---
 
 # Migrating workloads
@@ -19,7 +22,7 @@ A namespace carries the label `istio.io/rev`, and the value selects the control 
 Two Mesh v1 behaviors matter here:
 
 - The Mesh v1 controllers do not change a revision label that already has a value, but they do add the label back when it is missing. Never remove the label from a namespace while Mesh v1 is running.
-- A pod-level `istio.io/rev` label does not override the namespace label. While the namespace carries a revision label, that revision injects every pod in it.
+- A pod-level `istio.io/rev` label does not override the namespace label. The namespace label selects the revision that handles injection for eligible Pods. The injection policy determines which Pods receive a sidecar.
 
 With `autoInject: disabled` — the Mesh v1 default, recorded in [Phase 0](../preparing-for-migration.mdx) — a pod is injected only when it carries `sidecar.istio.io/inject: "true"`. Mesh v1 adds that annotation to the pods of every microservice that has a sidecar, together with the sidecar settings of that microservice. Mesh v2 has no component that does this, which is what the next section is about.
 
@@ -29,7 +32,7 @@ Do not scale down `asm-controller` before [Phase 5](./decommissioning-mesh-v1.md
 
 ## Persist the Mesh v1 pod settings \{#persist-the-mesh-v1-pod-settings}
 
-Mesh v1 adds the settings of each `MicroService` to its pods when the pods are created: whether to inject a sidecar, the proxy resources, the proxy log level, and the ports or address ranges excluded from capture. They are not in the workload template, so they disappear as soon as the Mesh v1 webhook is removed in [Phase 5](./decommissioning-mesh-v1.mdx) — a pod restarted after that point runs without them, and with `autoInject: disabled` without a sidecar at all.
+Mesh v1 adds the settings of each `MicroService` to its pods when the pods are created: whether to inject a sidecar, the proxy resources, the proxy log level, and the ports or address ranges excluded from capture. These settings are absent from the workload template. After [Phase 5](./decommissioning-mesh-v1.mdx) removes the Mesh v1 webhook, newly created Pods lose these settings unless you save them in the template. With `autoInject: disabled`, a new Pod without the injection annotation also loses its sidecar.
 
 Write them into the workload template while you migrate the workload. The same rollout applies both changes.
 
@@ -226,7 +229,7 @@ The subject is the root certificate authority of the Mesh v1 mesh, unchanged.
 
 ## Namespaces without mesh workloads
 
-A namespace that carries the revision label but has no injected pods — for example a namespace that only uses OpenTelemetry auto-instrumentation — needs nothing here. Do not switch its label. [Decommissioning Mesh v1](./decommissioning-mesh-v1.mdx) removes the leftover label, and [Migrating the observability stack](../migrating-observability.mdx) migrates its instrumentation.
+A namespace that carries the revision label but has no injected pods — for example a namespace where the OpenTelemetry Operator injects only instrumentation libraries — needs nothing here. Do not switch its label. [Decommissioning Mesh v1](./decommissioning-mesh-v1.mdx) removes the leftover label, and [Migrating the observability stack](../migrating-observability.mdx) migrates its instrumentation.
 
 ## Verification
 

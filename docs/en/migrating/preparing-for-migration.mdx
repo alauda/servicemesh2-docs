@@ -1,5 +1,8 @@
 ---
 weight: 20
+i18n:
+  additionalPrompts: |
+    Keep "Alauda Container Platform Application Observability" in English throughout the Chinese translation, including headings, tables and link text.
 ---
 
 # Preparing for the migration
@@ -141,7 +144,7 @@ java-apps    injected=0 pods=4
 ```
 
 - `injected` equals `pods`: every workload in the namespace is in the mesh.
-- `injected` is lower but not zero: a mixed namespace. Migrate these workloads one at a time, see [Migrating workloads](./migrating-a-single-cluster-mesh/migrating-workloads.mdx#migrate-individual-workloads).
+- If `injected` is greater than zero and less than `pods`, the namespace contains Pods with and without sidecars. Migrate these workloads one at a time, see [Migrating workloads](./migrating-a-single-cluster-mesh/migrating-workloads.mdx#migrate-individual-workloads).
 - `injected` is zero: the namespace carries the revision label but has no mesh workloads, typically a namespace that only uses OpenTelemetry auto-instrumentation. Do not switch its label; [Phase 5](./migrating-a-single-cluster-mesh/decommissioning-mesh-v1.mdx) removes it.
 
 `${BACKUP_DIR}/v1-mesh-namespaces.txt` holds these lines. [Phase 3](./migrating-a-single-cluster-mesh/migrating-workloads.mdx) takes one namespace at a time from it, and the `injected` count decides how: a namespace is migrated as a whole, workload by workload, or not at all. Keep the file: it is the list as it was before anything changed, while in the cluster the revision label of a namespace changes the moment it is migrated, and the label selector above then no longer returns it.
@@ -185,7 +188,7 @@ sed -n 's|.*credentials=\([^/ ]*\)/\([^ ]*\).*|\1 \2|p' "${BACKUP_DIR}/v1-jaeger
     done
 ```
 
-The keys are `ES_USERNAME` and `ES_PASSWORD`, not `username` and `password`.
+Read the username from the `ES_USERNAME` field of the Secret and the password from `ES_PASSWORD`.
 
 ### Record the instrumented workloads \{#record-the-instrumented-workloads}
 
@@ -496,7 +499,7 @@ restore_from_backup() {
 }
 ```
 
-It takes a file that holds one resource and a file that holds a list. If the API server rejects a restored `Service` because its cluster IP has been reassigned in the meantime, remove `spec.clusterIP` and `spec.clusterIPs` as well and apply again.
+Pass one backup file to `restore_from_backup` per call. The file can contain either a single resource or a list of resources. If the API server rejects a restored `Service` because its cluster IP has been reassigned in the meantime, remove `spec.clusterIP` and `spec.clusterIPs` as well and apply again.
 
 </Steps>
 

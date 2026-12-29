@@ -143,7 +143,7 @@ for secret in $(kubectl get gateways.networking.istio.io -A -o json \
 done
 ```
 
-The lookup follows the resolution order of Mesh v1: the gateway namespace first, `istio-system` second. A certificate of the same name in a third namespace is a different certificate and is not copied — the gateway would serve it to clients without any check reporting a problem, because a wrong certificate is as `ACTIVE` as the right one.
+The lookup follows the resolution order of Mesh v1: the gateway namespace first, `istio-system` second. The command skips Secrets from all other namespaces. If you manually copy a different certificate from a Secret with the same name, the gateway can serve that certificate to clients even when the status is `ACTIVE`.
 
 Leave the original secret in place: the Mesh v1 gateway still uses it until [Phase 5](./decommissioning-mesh-v1.mdx).
 
@@ -331,7 +331,7 @@ destinationrules.networking.istio.io  istio-system  httpbingo-org-se        Serv
 destinationrules.networking.istio.io  app-partial   asm-backend             Endpoints/backend
 ```
 
-Go through that list once here. Nothing has to be annotated, but after the migration these resources have no controller that maintains them, and they are yours to edit or delete from now on.
+Review the additional `DestinationRule` resources listed above. Those owned by a `ServiceEntry` or `Endpoints` require no annotation. After migration, you maintain them yourself because the Mesh v1 controllers are gone.
 
 ## Verification
 
