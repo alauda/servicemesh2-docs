@@ -1,5 +1,9 @@
 ---
 weight: 60
+i18n:
+  additionalPrompts: |
+    In Chinese, use 修订版本别名 for revision tag or revision alias and 标签 for a Kubernetes label. Keep IstioRevisionTag and default verbatim.
+    In the Chinese console, translate Marketplace as 应用市场管理, Cluster Plugins as 集群插件 and Uninstall as 卸载. Keep Alauda Service Mesh Essentials in English.
 ---
 
 # Rolling back the migration
@@ -23,7 +27,7 @@ Roll back when one of these is true and you cannot explain it within your change
 | [Phase 3](./migrating-a-single-cluster-mesh/migrating-workloads.mdx) — workloads | Move the namespace label back and restart the workloads | Mesh v1 still runs |
 | [Phase 4](./migrating-a-single-cluster-mesh/migrating-gateways.mdx) — gateways | Scale the Mesh v1 gateway back up and the Mesh v2 gateway down | The Mesh v1 gateway deployment still exists, see the note below |
 | [Phase 5](./migrating-a-single-cluster-mesh/decommissioning-mesh-v1.mdx) — decommissioning | Reinstall Mesh v1 from the backups | Disaster recovery, see below |
-| [Phase 6](./migrating-a-single-cluster-mesh/finalizing-the-migration.mdx) — finalization | Restore the previous `cacerts` from the backup; delete the `default` revision tag, see [below](#phase-6) | Mesh v2 keeps running, and no namespace uses `istio-injection=enabled` |
+| [Phase 6](./migrating-a-single-cluster-mesh/finalizing-the-migration.mdx) — finalization | Restore the previous `cacerts` from the backup; delete the `IstioRevisionTag` resource named `default`, see [below](#phase-6) | Mesh v2 keeps running, and no namespace uses `istio-injection=enabled` |
 
 The observability part of [Phase 6](./migrating-observability.mdx) has no rollback path of its own. The Mesh v1 tracing components were deleted in [Phase 5](./migrating-a-single-cluster-mesh/decommissioning-mesh-v1.mdx), so returning to them means the recovery procedure below; everything up to that point — the new collector, the `Telemetry` provider, the `Instrumentation` resources, the Kiali tracing configuration — is reconfigured forward rather than rolled back.
 
@@ -98,13 +102,15 @@ Do not delete the secret and create it again. `istiod` would briefly run without
 
 The restored certificate is the one Mesh v1 issued, with the lifetime Mesh v1 gave it — a couple of months, where the certificate [Hand over the certificate authority](./migrating-a-single-cluster-mesh/finalizing-the-migration.mdx#hand-over-the-certificate-authority) replaced it with lasts ten years. Nothing renews it: that was a Mesh v1 controller, see [Check the lifetime of the intermediate certificate](./preparing-for-migration.mdx#check-the-lifetime-of-the-intermediate-certificate). Read its expiry date back and decide what happens before it is reached.
 
-Deleting the `default` revision tag is safe only while no namespace uses it:
+Before deleting the `IstioRevisionTag` resource named `default`, check which namespaces use the `istio-injection=enabled` label:
 
 ```bash {name=migrate-rollback:check-default-tag-users}
 kubectl get ns -l istio-injection=enabled
 ```
 
-Expected output: none. In a multi-cluster mesh, run this against every cluster and name each one with `--context`: `No resources found` answered for the cluster your kubeconfig happens to have selected reads exactly like the expected output for the cluster you meant. A namespace that [Adopt the default revision tag](./migrating-a-single-cluster-mesh/finalizing-the-migration.mdx#adopt-the-default-revision-tag) moved from `istio.io/rev` to `istio-injection=enabled` is claimed by no webhook once the tag is gone. Its pods keep running and nothing reports an error; the next restart silently produces pods without a sidecar. Label such a namespace back first:
+In a multi-cluster mesh, specify the kubeconfig context of each cluster with `--context`. An empty result from the wrong cluster can hide namespaces that still use the [default revision alias](./migrating-a-single-cluster-mesh/finalizing-the-migration.mdx#adopt-the-default-revision-tag). If you delete the alias while a namespace still depends on it, its running Pods keep their sidecars but replacement Pods start without sidecars.
+
+Run the first command below once for **each** listed namespace, setting `MESH_NAMESPACE` each time. Repeat the check above. Run the second command only when the check returns no namespaces in the target cluster.
 
 ```bash {name=migrate-rollback:restore-revision-label}
 kubectl label ns "${MESH_NAMESPACE}" istio.io/rev="${V2_REVISION}" istio-injection- --overwrite
@@ -165,7 +171,7 @@ Mesh v1 is gone. Recovery means installing it again. Restore every resource with
 
 3. Restore the platform resources — microservices, gateways, policies — from the `${BACKUP_DIR}/asm-*.yaml` files. Leave out what Mesh v1 generates for itself; it is recreated by its controllers.
 
-   The gateway services stand in the way of the `GatewayDeploy` resources. [Phase 5](./migrating-a-single-cluster-mesh/decommissioning-mesh-v1.mdx#keep-the-resources-that-mesh-v1-owns) kept them because deleting them interrupts traffic, and the Mesh v1 webhook refuses to create a gateway whose service exists already: `admission webhook "vgatewaydeploys.kb.io" denied the request: Service "<gateway>" already exists`. The backup holds every gateway of the cluster in one file, so delete the service of each of them first — restoring the file while one service is left creates that gateway and is rejected for the rest:
+   The gateway services stand in the way of the `GatewayDeploy` resources. [Phase 5](./migrating-a-single-cluster-mesh/decommissioning-mesh-v1.mdx#keep-the-resources-that-mesh-v1-owns) kept them because deleting them interrupts traffic, and the Mesh v1 webhook refuses to create a gateway whose service exists already: `admission webhook "vgatewaydeploys.kb.io" denied the request: Service "<gateway>" already exists`. The backup contains all gateways in the cluster. Delete the corresponding `Service` for each gateway before restoring the file. If a `Service` still exists, the webhook rejects the corresponding `GatewayDeploy`, and the restore can leave the cluster with only some gateways recreated.
 
    ```bash {name=migrate-rollback:recreate-gateways}
    kubectl create -f "${BACKUP_DIR}/asm-gatewaydeploys.asm.alauda.io.yaml" --dry-run=client -o json \
@@ -245,7 +251,7 @@ Every step above acts on one cluster and is repeated on each cluster of the mesh
 
 The clusters may be rolled back one at a time, and the mesh may stay in between: a mesh whose first cluster is back on Mesh v1 while the second still serves Mesh v2 keeps its cross-cluster call distribution, its remote endpoints and its mutual TLS. Both generations of a cluster use the `cacerts` of that cluster, and all intermediate certificates are signed by the same root.
 
-Name every cluster explicitly with `--context`, as [Address one cluster at a time](./migrating-a-multi-cluster-mesh/index.mdx#address-one-cluster-at-a-time) requires. The precondition of [Phase 6](#phase-6) is where leaving it out is not noticed: `No resources found` answered for the wrong cluster reads like the expected output, and deleting the revision tag on that basis costs the sidecars of a namespace on the cluster you meant.
+Name every cluster explicitly with `--context`, as [Address one cluster at a time](./migrating-a-multi-cluster-mesh/index.mdx#address-one-cluster-at-a-time) requires. The precondition of [Phase 6](#phase-6) is where leaving it out is not noticed: `No resources found` answered for the wrong cluster reads like the expected output, and deleting the `default` alias on that basis can leave replacement Pods without sidecars in the intended cluster.
 
 Three things are added to the procedure:
 

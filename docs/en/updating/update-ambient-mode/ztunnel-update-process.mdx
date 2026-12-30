@@ -47,7 +47,7 @@ Applications that implement retry logic or use short keepalive timeouts recover 
 
 ## Safely updating ZTunnel by draining nodes
 
-Since a TCP connection cannot be transferred between ZTunnel processes, the only reliable way to move an application onto the new ZTunnel is to gracefully restart the application itself. Draining the node achieves this in a controlled way: the applications shut down according to their own termination grace periods, the empty node gets its ZTunnel swapped without any traffic at risk, and the applications reconnect through the new ZTunnel when they return.
+ZTunnel processes cannot transfer established TCP connections to each other. To avoid forced connection resets during replacement, drain the node first. This lets workload pods close their connections during their termination grace periods. After you replace ZTunnel, workloads scheduled on that node connect through the new ZTunnel.
 
 **Procedure**
 
@@ -73,7 +73,7 @@ Since a TCP connection cannot be transferred between ZTunnel processes, the only
 
 2. Set the `spec.version` field of the `ZTunnel` CR to the target version.
 
-3. Drain a node. All applications move to other nodes and close their long-lived connections gracefully, governed by their own `terminationGracePeriodSeconds`.
+3. Drain a node. Each evicted pod has its own `terminationGracePeriodSeconds` to close long-lived connections gracefully. Replacement pods run on other nodes.
 
 4. Delete the old ZTunnel pod on the drained node and wait for the new one to start. Because no workloads remain on the node, the swap carries no risk to traffic.
 

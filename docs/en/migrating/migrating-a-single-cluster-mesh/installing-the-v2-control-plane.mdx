@@ -209,7 +209,7 @@ kubectl get istio default -o jsonpath='{.spec.values.global.proxy}{"\n"}'
 kubectl wait --for condition=Ready istio/default --timeout=5m
 ```
 
-The patch only writes the three fields that [Phase 0](../preparing-for-migration.mdx#record-the-mesh-v1-configuration) recorded, and leaves `autoInject` and `seccompProfile` as the resource above set them. Mesh v1 typically caps the sidecar at 500m and 512Mi where Istio defaults to 2000m and 1024Mi, so skipping this step multiplies what every migrated pod requests.
+The patch only writes the three fields that [Phase 0](../preparing-for-migration.mdx#record-the-mesh-v1-configuration) recorded, and leaves `autoInject` and `seccompProfile` as the resource above set them. Mesh v1 typically limits each sidecar to 500m CPU and 512Mi memory. If you omit these limits, Istio uses its defaults of 2000m CPU and 1024Mi memory. Check both `requests` and `limits` in the copied proxy resource settings.
 
 Settings that are not proxy settings — replica counts, resources and scheduling of the control plane in `spec.components` of the Mesh v1 resource — belong under `spec.values.pilot`. Review `${BACKUP_DIR}/v1-control-plane-iop.yaml` and carry over the ones you need.
 

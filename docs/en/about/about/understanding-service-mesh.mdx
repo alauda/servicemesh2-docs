@@ -98,13 +98,11 @@ Similarly, users create an `Istio` resource which instructs the Alauda Service M
 
 ### `IstioRevisionTag` resource
 
-The `IstioRevisionTag` resource represents a stable revision tag that functions as an alias for Istio control plane revisions. With the stable tag, `prod`, you can use the label `istio.io/rev=prod` to inject proxies into your workloads. When you perform an upgrade to a control plane with a new revision name, you can update your tag to point to the new revision instead of having to relabel your workloads and namespaces. For more information, see [Stable revision labels](https://istio.io/latest/docs/setup/upgrade/canary/#stable-revision-labels) (Istio documentation).
+An `IstioRevisionTag` resource defines a stable alias for a control plane revision. For example, if the alias is `prod`, set the Kubernetes label `istio.io/rev=prod` on your namespaces or workloads to enable proxy injection. During an upgrade, you can point the alias to the new revision and leave the labels unchanged. For more information, see [Stable revision labels](https://istio.io/latest/docs/setup/upgrade/canary/#stable-revision-labels) (Istio documentation).
 
-You can use the `IstioRevisionTag` resource with the Alauda Service Mesh v2 Operator. Therefore you can reference both an `IstioRevision` and an `Istio` resource. When using an `Istio` resource, after you update your control plane, the underlying `IstioRevision` resource changes, and the Alauda Service Mesh v2 Operator automatically updates your revision tag. You only need to restart your deployments to re-inject the new proxies.
+The `spec.targetRef` field of an `IstioRevisionTag` can reference either an `IstioRevision` resource or an `Istio` resource. If it references an `Istio` resource, the Alauda Service Mesh v2 Operator automatically points the alias to the new revision when you update the control plane. Restart your deployments to inject the new proxies.
 
-The `IstioRevisionTag` has one field in its `spec:` field, `targetRef`, which can reference an `Istio` or `IstioRevision` resource. After deploying the `IstioRevisionTag`, you can use both the `istio.io/rev=default` and `istio-injection=enabled` labels to inject proxies into your workloads.
-
-The `istio-injection` label can only be used for revisions and revision tags that have the name `default`, like the `IstioRevisionTag` resource in the following example:
+The `istio-injection=enabled` label works only when the revision or its alias is named `default`. The following example creates an alias named `default`, so you can enable injection on a namespace with either `istio.io/rev=default` or `istio-injection=enabled`:
 
 **Example `IstioRevisionTag` resource**
 

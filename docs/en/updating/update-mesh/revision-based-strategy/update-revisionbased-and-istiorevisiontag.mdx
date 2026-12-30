@@ -134,7 +134,7 @@ You can use the following section to understand the update process. You can skip
    default   Healthy   True     default-v1-28-6   3m36s
    ```
 
-   The `IN USE` field shows `True` because both active workloads and the `bookinfo` namespace now reference the tag.
+   The `IN USE` field shows `True` because the `bookinfo` namespace and its running workloads use the `default` revision alias defined by `IstioRevisionTag`.
 
 8. Confirm that the proxy version matches the control plane version by running the following command:
 
@@ -159,7 +159,7 @@ You can use the following section to understand the update process. You can skip
 
 ## Updating Istio control plane with RevisionBased strategy and IstioRevisionTag
 
-With the `RevisionBased` update strategy for Istio, an `IstioRevisionTag` resource can be used to tag a specific `IstioRevision`. This allows you to attach workloads to that revision without needing to modify the `istio.io/rev` label on namespaces or pods.
+With the `RevisionBased` update strategy, an `IstioRevisionTag` resource defines a stable alias for a control plane revision. Use the alias as the value of the `istio.io/rev` label on namespaces or pods. When the alias points to a new revision, you can restart the workloads without changing their labels.
 
 ### Prerequisites
 

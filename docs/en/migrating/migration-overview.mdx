@@ -1,5 +1,11 @@
 ---
 weight: 10
+i18n:
+  additionalPrompts: |
+    Keep "Alauda Container Platform Application Observability" and "Alauda Container Platform Distributed Tracing" in English, including headings, tables and link text.
+    In Chinese, use 修订版本别名 for revision tag or revision alias and 标签 for a Kubernetes label. Keep IstioRevisionTag and default verbatim.
+    In Chinese, use 自动插桩 for auto-instrumentation, 插桩 for instrumentation and 已插桩的工作负载 for instrumented workloads. Keep the Kubernetes resource kind Instrumentation in English.
+    Translate replica count as 副本数.
 ---
 
 # Migration overview
@@ -67,7 +73,7 @@ The migration runs in seven phases. Each phase ends with checks that must pass b
 | Phase 3 — [Migrate workloads](./migrating-a-single-cluster-mesh/migrating-workloads.mdx) | Move namespaces and workloads to the Mesh v2 revision, one at a time | Yes — move them back |
 | Phase 4 — [Migrate gateways](./migrating-a-single-cluster-mesh/migrating-gateways.mdx) | Run a Mesh v2 gateway next to each Mesh v1 gateway and shift traffic | Yes — shift traffic back |
 | Phase 5 — [Decommission Mesh v1](./migrating-a-single-cluster-mesh/decommissioning-mesh-v1.mdx) | Remove the Mesh v1 control plane, operators and platform resources by hand | **No** — recovery means reinstalling Mesh v1 from backups |
-| Phase 6 — [Finalize](./migrating-a-single-cluster-mesh/finalizing-the-migration.mdx) and [migrate the observability stack](./migrating-observability.mdx) | Adopt the default revision tag, hand over the certificate authority, move tracing to OpenTelemetry v2 and Jaeger v2 | Partially |
+| Phase 6 — [Finalize](./migrating-a-single-cluster-mesh/finalizing-the-migration.mdx) and [migrate the observability stack](./migrating-observability.mdx) | Adopt the `default` revision alias, hand over the certificate authority, move tracing to OpenTelemetry v2 and Jaeger v2 | Partially |
 
 For a mesh that spans several clusters, follow the single-cluster phases and add the steps in [Migrating a multi-cluster mesh](./migrating-a-multi-cluster-mesh/index.mdx). See [Rolling back the migration](./rollback.mdx) for what each phase can be rolled back to.
 
@@ -106,4 +112,4 @@ Environment-specific values are shell variables. Every page that uses a variable
 | `CTX` | Context of the cluster the current multi-cluster step acts on | [Address one cluster at a time](./migrating-a-multi-cluster-mesh/index.mdx#address-one-cluster-at-a-time) |
 | `CLIENT`, `TARGET_APP`, `TARGET_SERVICE`, `APP_PORT` | Workload and service the cross-cluster checks call | [The cross-cluster probe](./migrating-a-multi-cluster-mesh/index.mdx#the-cross-cluster-probe) |
 | `GATEWAY_NAMESPACE`, `GATEWAY_NAME` | Namespace and name of a Mesh v1 gateway | [Migrating gateways](./migrating-a-single-cluster-mesh/migrating-gateways.mdx) |
-| `GATEWAY_REPLICAS` | Replica count the Mesh v1 gateway had, needed to roll [Phase 4](./migrating-a-single-cluster-mesh/migrating-gateways.mdx) back | [Migrating gateways](./migrating-a-single-cluster-mesh/migrating-gateways.mdx#shift-traffic) |
+| `GATEWAY_REPLICAS` | Original number of Mesh v1 gateway Pods, needed to roll [Phase 4](./migrating-a-single-cluster-mesh/migrating-gateways.mdx) back | [Migrating gateways](./migrating-a-single-cluster-mesh/migrating-gateways.mdx#shift-traffic) |

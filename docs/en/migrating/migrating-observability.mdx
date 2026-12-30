@@ -1,5 +1,9 @@
 ---
 weight: 50
+i18n:
+  additionalPrompts: |
+    In Chinese, use 自动插桩 for auto-instrumentation, 插桩 for instrumentation and 已插桩的工作负载 for instrumented workloads. Keep the Kubernetes resource kind Instrumentation in English.
+    In Chinese, use 工作负载 for workload, 应用容器 for application container, 命名空间 for namespace, and 注解 for Kubernetes annotations. Keep Java Agent in English.
 ---
 
 # Migrating the observability stack
@@ -105,9 +109,9 @@ Mesh spans now reach the new backend. Check the Jaeger UI before you continue.
 
 ## Migrate Java auto-instrumentation \{#migrate-java-auto-instrumentation}
 
-Applications that are instrumented by the OpenTelemetry Operator need three things restored: the injection annotations, an `Instrumentation` resource, and the environment they reported before the migration.
+For each Java workload that used OpenTelemetry auto-instrumentation, restore the injection annotations, the `Instrumentation` resource and the environment variables that identify the workload.
 
-In Mesh v1, a platform webhook added the injection annotations and the identity variables to each pod, and the `Instrumentation` resource in `cpaas-system` referenced them. Neither exists now, so both the annotations and the values must be written where they survive on their own.
+In Mesh v1, a platform webhook added the annotations and variables to each Pod. The `cpaas-system` namespace contained the `Instrumentation` resource that referenced them. Phase 5 removed both the webhook and the resource. Recreate the resource in each target namespace and save the workload-specific settings in the Pod templates as described below.
 
 :::note Migrate one workload at a time
 Every step writes values that belong to one workload into that workload's template. Set `MESH_NAMESPACE`, `WORKLOAD`, `APP_CONTAINER`, `MS_NAME` and `SERVICE_NAME` for one workload, run the steps for it — service name, variables, annotations, rollout — and check the result before you set them for the next one. The agent image is chosen once for the cluster and the `Instrumentation` resource once per namespace; everything after them is per workload.
@@ -248,7 +252,7 @@ EOF
 kubectl -n "${MESH_NAMESPACE}" rollout status "deploy/${WORKLOAD}" --timeout=300s
 ```
 
-For a namespace where every workload is a Java application, annotate the namespace instead of each workload:
+If every workload in a namespace runs Java, you can set `instrumentation.opentelemetry.io/inject-java` once on the namespace. Keep the container selection annotation on each workload template so the Operator injects the `Java Agent` into the application container:
 
 ```bash {name=migrate-observability:annotate-namespace}
 kubectl annotate ns "${MESH_NAMESPACE}" instrumentation.opentelemetry.io/inject-java=java --overwrite
@@ -282,7 +286,7 @@ kubectl -n "${MESH_NAMESPACE}" get pod -o json | jq -r '.items[]
 The second command lists, for every pod the agent was injected into, the container it landed in and the name that container reports.
 
 - Traces produced after the migration appear in the Jaeger v2 UI, for the mesh proxies and for the instrumented applications.
-- The trace you kept from before the migration is still found by its trace ID, with the same span count and the same service name. That trace is stored, not regenerated, so it is unchanged. A **new** trace of the same request can hold fewer spans than it did before the migration — the 2.x Java agent instruments a different set of libraries than the 1.x agent Mesh v1 shipped. Compare an old trace with an old trace, not with a new one.
+- The trace you kept from before the migration is still found by its trace ID, with the same span count and the same service name. That trace is stored, not regenerated, so it is unchanged. A **new** trace of the same request can hold fewer spans than it did before the migration — the 2.x Java agent instruments a different set of libraries than the 1.x agent Mesh v1 shipped. Use the same pre-migration trace ID for both checks.
 - The service names of the instrumented applications are the ones they reported before the migration, and the container the agent landed in is the application container, never `istio-proxy`.
 - Kiali shows traces on the service detail pages.
 - Application metrics that were collected from the Java agent are available again, now through the collector.

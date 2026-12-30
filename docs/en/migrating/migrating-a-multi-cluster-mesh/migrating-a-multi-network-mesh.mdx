@@ -1,5 +1,8 @@
 ---
 weight: 10
+i18n:
+  additionalPrompts: |
+    In Chinese, use 修订版本别名 for revision tag or revision alias and 标签 for a Kubernetes label. Keep IstioRevisionTag and default verbatim.
 ---
 
 # Migrating a multi-network mesh
@@ -44,7 +47,7 @@ Extend the traffic probes of [Set up traffic probes](../preparing-for-migration.
 
 Record what that path resolves to before anything changes, with [the endpoint check of Phase 3 and Phase 4](#phase-3-and-phase-4-migrate-cluster-by-cluster) run against each cluster: the endpoints of the other cluster, and `rq_success` on them, are the baseline the later phases are compared against. Keep the records with your migration notes rather than in `BACKUP_DIR`, which is a different directory on every cluster.
 
-Compare against what you recorded, not against an even split: the traffic policies of the mesh decide the distribution, and a weighted locality distribution, locality failover and a mesh with neither all look different. The endpoints are the part that always tells you something — they are there whether traffic uses them or not, so a mesh where locality keeps every call inside its own cluster still shows whether the cross-cluster path is programmed.
+Compare against what you recorded, not against an even split: the traffic policies of the mesh decide the distribution, and a weighted locality distribution, locality failover and a mesh with neither all look different. The endpoints are the part that always tells you something — they are there whether traffic uses them or not, so a mesh where locality keeps every call inside its own cluster still shows whether the control plane has configured the cross-cluster route.
 
 ## Phase 1: Kiali for a multi-cluster mesh \{#phase-1-kiali-for-a-multi-cluster-mesh}
 
@@ -88,7 +91,7 @@ Each control plane lists the other cluster with status `synced`.
 
 Cross-cluster traffic reaches a workload through the east-west gateway of its cluster. A Mesh v2 proxy sends that traffic to the gateway address the control plane gives it, so every cluster needs a Mesh v2 east-west gateway before workloads are migrated.
 
-The Mesh v1 east-west gateway keeps running in parallel: both generations terminate the same SNI-based passthrough, and each proxy uses the gateway its own control plane advertises.
+The Mesh v1 east-west gateway keeps running in parallel: both gateway versions forward TLS traffic based on SNI without terminating TLS, and each proxy uses the gateway its own control plane advertises.
 
 <Steps>
 
@@ -163,7 +166,7 @@ kubectl --context "${CTX}" -n istio-system rollout status deploy/istio-eastwestg
 4. `sidecar.istio.io/inject: "true"` is required because the mesh keeps the injection policy of Mesh v1.
 </Callouts>
 
-### Check that the gateway is programmed
+### Verify the gateway listener and endpoints \{#check-that-the-gateway-is-programmed}
 
 ```bash {name=migrate-multi-network:verify-eastwest-gateway}
 POD=$(kubectl --context "${CTX}" -n istio-system get pod -l gateway.migration=istio-eastwestgateway-v2 -o jsonpath='{.items[0].metadata.name}')
@@ -173,7 +176,7 @@ kubectl --context "${CTX}" -n istio-system exec "${POD}" -c istio-proxy -- \
   pilot-agent request GET clusters | grep "${TARGET_SERVICE}" | grep cx_total
 ```
 
-The first number counts the SNI matches the pod terminates on port 15443, one per service and port the mesh publishes across clusters — a few dozen in a small mesh, and `0` when the gateway is not programmed as one. The service endpoints then contain both the Mesh v1 and the Mesh v2 gateway pods.
+The first number counts the SNI matches configured on the gateway listener on port 15443. Expect one match per service and port the mesh publishes across clusters, typically a few dozen in a small mesh. A count of `0` means the gateway has no SNI routes on that port. The service endpoints then contain both the Mesh v1 and the Mesh v2 gateway pods.
 
 The last command lists the endpoints the gateway resolves a mesh service to. They must all be pod addresses of its own cluster. An address on port 15443 among them is the east-west gateway of the other cluster, which means the network view is missing and requests can be bounced back.
 
@@ -181,7 +184,7 @@ The last command lists the endpoints the gateway resolves a mesh service to. The
 
 ## Phase 3 and Phase 4: migrate cluster by cluster \{#phase-3-and-phase-4-migrate-cluster-by-cluster}
 
-Migrate the workloads and gateways of one cluster as described for a single-cluster mesh, then move to the next cluster. The probes report whether the cross-cluster path keeps serving traffic. After each namespace, check that it is still programmed, on both clusters — a migration step on one cluster changes what the other one reaches:
+Migrate the workloads and gateways of one cluster as described for a single-cluster mesh, then move to the next cluster. The probes report whether the cross-cluster path keeps serving traffic. After migrating each namespace, verify that the proxies in both clusters still have the remote gateway endpoint — a migration step on one cluster changes what the other one reaches:
 
 ```bash {name=migrate-multi-network:check-remote-endpoint}
 istioctl --context "${CTX}" proxy-config endpoint "deploy/${CLIENT}.${MESH_NAMESPACE}" \
@@ -191,7 +194,7 @@ istioctl --context "${CTX}" proxy-config endpoint "deploy/${CLIENT}.${MESH_NAMES
 
 The endpoint of the other cluster is the address of its east-west gateway on port 15443, and it is healthy. Its `rq_success` keeps growing while the probes run, in the proportion recorded in [Phase 0](#phase-0-record-and-probe-every-cluster); a counter that stops while the local one grows means the calls no longer leave the cluster. An endpoint that is a raw pod address of the other cluster means the `network` value of that control plane is wrong. No output at all beyond the header means `TARGET_SERVICE` is not the fully qualified name of the service, see [The cross-cluster probe](./index.mdx#the-cross-cluster-probe).
 
-## Phase 5: decommission cluster by cluster
+## Phase 5: remove Mesh v1 from each cluster \{#phase-5-decommission-cluster-by-cluster}
 
 The steps on the `global` cluster are run once: they delete the `ServiceMesh` resource of every cluster of the mesh and the `ServiceMeshGroup` that ties them together. `CLUSTER_NAMES` and `MESH_GROUP`, set in [Preparing for the migration](../preparing-for-migration.mdx), keep that deletion inside this mesh. The plugin is only uninstalled if no other Mesh v1 mesh is left on the platform.
 
@@ -205,12 +208,12 @@ kubectl --context "${CTX}" -n istio-system label svc istio-eastwestgateway \
 kubectl --context "${CTX}" -n istio-system get svc istio-eastwestgateway -o jsonpath='{.metadata.labels}{"\n"}'
 ```
 
-The remaining labels must still contain `app`, `istio` and `topology.istio.io/network`: they are what the Mesh v2 gateway pods are selected by. Deleting the Mesh v1 control plane resource then removes the Mesh v1 gateway pods and leaves the service, its address and the Mesh v2 pods behind it in place.
+Keep the `app`, `istio` and `topology.istio.io/network` labels on the Service. Its `spec.selector` continues to select the gateway Pods by `app` and `istio`. Deleting the Mesh v1 control plane resource then removes the Mesh v1 gateway pods and leaves the service, its address and the Mesh v2 pods behind it in place.
 
 ## Phase 6: finalize every cluster \{#phase-6-finalize-every-cluster}
 
 - **Certificates.** Repeat [Hand over the certificate authority](../migrating-a-single-cluster-mesh/finalizing-the-migration.mdx#hand-over-the-certificate-authority) per cluster, signing each intermediate certificate with the same root and using the cluster name in its subject. Cross-cluster mutual TLS keeps working while the clusters hold certificates from different intermediates, because the root is unchanged.
-- **Revision tag and grace period.** Per cluster, as for a single-cluster mesh.
+- **Revision alias and grace period.** Create the `default` revision alias and restore the grace period in each cluster as described for a single-cluster mesh.
 - **Tracing.** Use one index family for the whole mesh: run the installation on every cluster with the same index prefix, so that a trace which crosses clusters is assembled from one place. The steps that act on Elasticsearch — the lifecycle policy, the index initialization, and attaching the existing Mesh v1 indices — are run once for the mesh, not once per cluster. Each cluster then keeps its own collector and its own Jaeger instance, and every instance serves the traces of the whole mesh.
 
 ### Keep trace reporting inside each cluster \{#keep-trace-reporting-inside-each-cluster}

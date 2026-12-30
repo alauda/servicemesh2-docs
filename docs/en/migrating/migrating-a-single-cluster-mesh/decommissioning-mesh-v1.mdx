@@ -1,5 +1,9 @@
 ---
 weight: 40
+i18n:
+  additionalPrompts: |
+    In the Chinese console, translate Marketplace as 应用市场管理, Cluster Plugins as 集群插件 and Uninstall as 卸载. Keep Alauda Service Mesh Essentials in English.
+    Translate decommissioning Mesh v1 as 停用并移除 Mesh v1. The procedure removes components from the cluster.
 ---
 
 # Decommissioning Mesh v1
@@ -190,7 +194,7 @@ kubectl -n cpaas-system scale deploy asm-controller --replicas=0
 
 ### Keep the resources that Mesh v1 owns \{#keep-the-resources-that-mesh-v1-owns}
 
-Kubernetes deletes a resource together with its owner unless the owner reference is removed first. `${BACKUP_DIR}/asm-owned-resources.txt` from [Phase 0](../preparing-for-migration.mdx#record-which-resources-mesh-v1-owns) is the list of what Mesh v1 owns in this cluster. Review it and remove the lines you do **not** want to keep:
+Kubernetes deletes a resource together with its owner unless the owner reference is removed first. `${BACKUP_DIR}/asm-owned-resources.txt` from [Phase 0](../preparing-for-migration.mdx#record-which-resources-mesh-v1-owns) is the list of what Mesh v1 owns in this cluster. Edit this file so that it lists only the resources you want to preserve. Keep the line for each migrated gateway `Service`.
 
 | In the list | Keep it? |
 |---|---|
@@ -200,7 +204,7 @@ Kubernetes deletes a resource together with its owner unless the owner reference
 
 Gateway certificates are usually not in the list: they carry no owner reference and survive this phase on their own. [Phase 4](./migrating-gateways.mdx#deploy-the-mesh-v2-gateway) copied each one into the namespace of its gateway, which is where the Mesh v2 gateway reads it, so the migrated gateways no longer depend on the originals in `istio-system` either way.
 
-Edit the file before you run the command below: it detaches every line it finds. A line you leave in is kept forever — no later step deletes it, and [Clean up what is left](#clean-up-what-is-left) covers `Telemetry` resources only. An `EnvoyFilter` of a Mesh v1 feature that survives this way is configuration that applies to nothing and that nobody owns.
+For each resource still listed in the file, the command below removes the Mesh v1 owner references. Kubernetes then preserves that resource when you delete its Mesh v1 owner. The section [Clean up what is left](#clean-up-what-is-left) covers `Telemetry` resources only. An `EnvoyFilter` of a Mesh v1 feature that survives this way is configuration that applies to nothing and that nobody owns.
 
 ```bash {name=migrate-decommission:detach-owned-resources}
 while read -r kind ns name owner; do

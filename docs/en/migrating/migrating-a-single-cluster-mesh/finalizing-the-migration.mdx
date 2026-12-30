@@ -1,12 +1,15 @@
 ---
 weight: 50
+i18n:
+  additionalPrompts: |
+    In Chinese, use 修订版本别名 for revision tag or revision alias and 标签 for a Kubernetes label. Keep IstioRevisionTag and default verbatim.
 ---
 
 # Finalizing the migration
 
-[Phase 6](../migration-overview.mdx#migration-phases) of the migration. Mesh v1 is gone, and the mesh runs on Mesh v2. Three things are left: adopting the `default` revision tag, taking over the certificate authority that Mesh v1 used to renew, and moving the observability stack.
+[Phase 6](../migration-overview.mdx#migration-phases) of the migration. Mesh v1 is gone, and the mesh runs on Mesh v2. Three things are left: creating the `default` revision alias, taking over the certificate authority that Mesh v1 used to renew, and moving the observability stack.
 
-## Adopt the default revision tag \{#adopt-the-default-revision-tag}
+## Adopt the `default` revision alias \{#adopt-the-default-revision-tag}
 
 While Mesh v1 existed, the `default` injection webhook belonged to it and Mesh v2 could not claim it. An `IstioRevisionTag` named `default` now lets namespaces use `istio-injection=enabled` instead of a revision-specific label, and keeps that label valid across future Mesh v2 updates.
 
@@ -26,7 +29,7 @@ kubectl get istiorevisiontags
 
 If the resource reports a Helm ownership error, the `istio-reader-service-account` service account left behind by Mesh v1 still lacks the Helm metadata, see [Installing the Mesh v2 control plane](./installing-the-v2-control-plane.mdx#prepare-the-istio-reader-service-account).
 
-Namespaces keep working with the revision label they have. To move a namespace to the tag instead:
+You can keep the current `istio.io/rev` label on a namespace. To use the `default` alias, replace that label with `istio-injection=enabled` on the namespace:
 
 ```bash {name=migrate-finalize:use-default-tag}
 kubectl label ns "${MESH_NAMESPACE}" istio-injection=enabled istio.io/rev- --overwrite
@@ -56,7 +59,7 @@ kubectl --context "${GLOBAL_CONTEXT}" -n cpaas-system get secret asm-istio-rootc
 openssl x509 -in "${CA_DIR}/root-cert.pem" -noout -subject -enddate
 ```
 
-If the secret no longer exists on the `global` cluster, take both files from `${BACKUP_DIR}/global-asm-istio-rootca.yaml`, which holds the same two keys.
+If the secret no longer exists on the `global` cluster, use the `data` section of `${BACKUP_DIR}/global-asm-istio-rootca.yaml`. Decode the base64 value of `tls.crt` into `root-cert.pem` and the value of `tls.key` into `root-key.pem` in `${CA_DIR}`.
 
 ### Issue the new intermediate certificate
 
