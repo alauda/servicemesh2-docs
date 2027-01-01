@@ -24,46 +24,59 @@ test_uninstalling_alauda_build_of_kiali() {
 
     # 没有 Kiali CRD 的集群（例如多集群 Kiali 用例因监控存储不共用的环境前提被跳过，
     # 未在该集群安装 kiali-operator/CRD）上，卸载用例不适用，按环境跳过而不是报失败。
-    if ! kubectl get crd kialis.kiali.io >/dev/null 2>&1; then
+    local crd
+    crd=$(kubectl get crd kialis.kiali.io --ignore-not-found -o name) || {
+        log_error "查询 Kiali CRD 失败"
+        return 1
+    }
+    if [ -z "$crd" ]; then
         skip_test_env "集群上没有 Kiali CRD，跳过 Kiali 卸载测试"
         return 0
     fi
 
     # 1. 获取 Kiali 资源名称
     log_info "步骤 1: 获取 Kiali 资源名称"
-    local kiali_output
-    kiali_output=$(runme run uninstall-kiali:get-kiali 2>&1) || {
-        log_error "获取 Kiali 资源失败"
-        log_error "输出: $kiali_output"
+    # 沿用文档的查询范围，单独读取 JSON，避免终端告警或空列表提示被当成资源。
+    local get_cmd kiali_output row kiali_namespace kiali_name
+    local -a get_args
+    get_cmd=$(runme print uninstall-kiali:get-kiali) || return 1
+    read -r -a get_args <<< "${get_cmd//$'\r'/}"
+    [[ "${get_args[*]}" == "kubectl get kiali -A" ]] || {
+        log_error "无法识别 Kiali 查询命令"
         return 1
     }
+    kiali_output=$("${get_args[@]}" -o json) || {
+        log_error "获取 Kiali 资源失败"
+        return 1
+    }
+    row=$(jq -er '
+        if (.items | type) != "array" then error("无效的 Kiali 列表")
+        elif (.items | length) == 0 then ""
+        elif (.items | length) > 1 then error("存在多个 Kiali 实例，无法确定卸载目标")
+        else .items[0].metadata | [(.namespace // error("缺少 namespace")), (.name // error("缺少 name"))] | @tsv
+        end' <<< "$kiali_output") || return 1
 
-    # 从输出中提取 Kiali 资源名称和命名空间（第二行）
-    local kiali_namespace kiali_name
-    kiali_namespace=$(echo "$kiali_output" | awk 'NR==2 {print $1}')
-    kiali_name=$(echo "$kiali_output" | awk 'NR==2 {print $2}')
-
-    # 集群上没有 Kiali 资源时跳过步骤 1-2，继续卸载 Operator 与 CRDs。
-    # 出现这种情况的正常场景：多集群用例按自己文档的「Cleaning up Kiali」已经删过 CR。
-    # 注: kubectl get 无匹配时把 No resources found 写到 stderr 且返回 0，
-    #     不能靠返回码判断，只能看有没有解析出资源名。
-    if [ -z "$kiali_name" ] || [ -z "$kiali_namespace" ]; then
-        log_warn "集群上没有 Kiali 资源，跳过步骤 1-2（删除 Kiali CR）"
-        log_warn "get kiali 输出: $kiali_output"
+    # 多集群清理可能已删除 CR，仍需继续卸载 Operator 与 CRDs。
+    if [ -z "$row" ]; then
+        log_info "集群上没有 Kiali 资源，跳过删除 Kiali CR"
     else
+        IFS=$'\t' read -r kiali_namespace kiali_name <<< "$row"
+        [[ -n "$kiali_namespace" && -n "$kiali_name" ]] || return 1
         log_info "Kiali 资源: $kiali_namespace/$kiali_name"
 
         # 2. 删除 Kiali 资源（使用 runme print 获取命令模板，替换为实际名称后执行）
         log_info "步骤 2: 删除 Kiali 资源"
         local delete_kiali_cmd
-        delete_kiali_cmd=$(runme print uninstall-kiali:delete-kiali)
+        delete_kiali_cmd=$(runme print uninstall-kiali:delete-kiali) || return 1
         # 将模板中的占位符替换为实际资源名称和命名空间
         delete_kiali_cmd="${delete_kiali_cmd//<name_of_custom_resource>/$kiali_name}"
         delete_kiali_cmd="${delete_kiali_cmd//<namespace>/$kiali_namespace}"
         log_info "执行命令: $delete_kiali_cmd"
 
         local delete_kiali_output
-        delete_kiali_output=$(eval "$delete_kiali_cmd" 2>&1) || {
+        local -a delete_args
+        read -r -a delete_args <<< "${delete_kiali_cmd//$'\r'/}"
+        delete_kiali_output=$("${delete_args[@]}" 2>&1) || {
             log_error "删除 Kiali 资源失败"
             log_error "输出: $delete_kiali_output"
             return 1
